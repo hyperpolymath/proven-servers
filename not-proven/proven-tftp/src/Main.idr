@@ -19,6 +19,7 @@ import TFTP.Packet
 import TFTP.Transfer
 import TFTP.Mode
 import System
+import Data.List
 
 %default total
 
@@ -28,7 +29,7 @@ import System
 
 ||| Generate simulated file data (256 bytes of incrementing values).
 simulateFileData : List Bits8
-simulateFileData = map cast (take 256 nats)
+simulateFileData = map cast [the Nat 0 .. 255]
   where
     nats : List Nat
     nats = [0..255]
