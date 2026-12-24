@@ -109,16 +109,16 @@ current qualifications.
 
 The top-level `Justfile` is the task entry point. `just build` and `just test`
 are intended to run real Idris2/Zig checks and fail if required tools are
-missing; they are not success-printing placeholders. `bash tests/e2e.sh` runs a
-selected Idris2/Zig package test sweep; it requires both compilers and does not
+missing; they are not success-printing placeholders. `bash tests/e2e.sh` checks
+every maintained Idris2 package and runs every Zig test target; it requires both compilers and does not
 establish cross-language conformance or a full E2E server.
 `bash tests/source_smoke_test.sh`, `bash tests/aspect/security_test.sh`, and
 `bash tests/binding_inventory.sh` are explicitly static/source-inventory checks;
 they do not execute language bindings or prove cross-language conformance.
 
-The 2026-06-23 audit reports are historical. In the current audit environment
-Idris2, Zig, OCaml, Dune, and Just were unavailable, so no build or test suite
-could be run here. See `READINESS.adoc` and `PROOF-NEEDS.adoc` for the present
+The 2026-06-23 audit reports are historical. On 24 December 2026 every maintained
+Idris2 package and Zig test target was built and run. OCaml and the other language
+bindings were not. See `READINESS.adoc` and `PROOF-NEEDS.adoc` for the present
 status and concrete evidence needed next.
 
 == Release and deployment status
