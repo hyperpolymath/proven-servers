@@ -129,14 +129,14 @@ overrideLevelSize = 1
 
 public export
 overrideLevelToTag : OverrideLevel -> Bits8
-overrideLevelToTag Default   = 0
+overrideLevelToTag DefaultLevel = 0
 overrideLevelToTag User      = 1
 overrideLevelToTag Admin     = 2
 overrideLevelToTag Emergency = 3
 
 public export
 tagToOverrideLevel : Bits8 -> Maybe OverrideLevel
-tagToOverrideLevel 0 = Just Default
+tagToOverrideLevel 0 = Just DefaultLevel
 tagToOverrideLevel 1 = Just User
 tagToOverrideLevel 2 = Just Admin
 tagToOverrideLevel 3 = Just Emergency
@@ -144,7 +144,7 @@ tagToOverrideLevel _ = Nothing
 
 public export
 overrideLevelRoundtrip : (l : OverrideLevel) -> tagToOverrideLevel (overrideLevelToTag l) = Just l
-overrideLevelRoundtrip Default   = Refl
+overrideLevelRoundtrip DefaultLevel = Refl
 overrideLevelRoundtrip User      = Refl
 overrideLevelRoundtrip Admin     = Refl
 overrideLevelRoundtrip Emergency = Refl
@@ -187,10 +187,10 @@ configErrorRoundtrip UnknownKey        = Refl
 ---------------------------------------------------------------------------
 
 ||| Whether override level a has higher precedence than override level b.
-||| Emergency > Admin > User > Default.
+||| Emergency > Admin > User > DefaultLevel.
 public export
 overridePrecedence : OverrideLevel -> Nat
-overridePrecedence Default   = 0
+overridePrecedence DefaultLevel = 0
 overridePrecedence User      = 1
 overridePrecedence Admin     = 2
 overridePrecedence Emergency = 3

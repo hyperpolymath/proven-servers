@@ -144,7 +144,7 @@ data CanModify : ConfigState -> Type where
 
 ||| Cannot modify a Frozen configuration.
 public export
-cannotModifyFrozen : ValidConfigTransition Frozen Loading -> Void
+cannotModifyFrozen : CanModify Frozen -> Void
 cannotModifyFrozen _ impossible
 
 ||| Cannot reload from Frozen — must unlock first.
