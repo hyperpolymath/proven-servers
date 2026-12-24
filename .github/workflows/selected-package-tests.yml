@@ -12,6 +12,7 @@ on:
       - 'connectors/**'
       - 'protocols/**'
       - 'core/**'
+      - 'not-proven/**'
       - 'bindings/**'
       - 'tests/**'
       - 'tools/**'
