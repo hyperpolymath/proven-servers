@@ -14,7 +14,8 @@
 -- The key invariants:
 --   - Committed is terminal (no outbound edges).
 --   - Connection tracking requires a classified packet (CanTrack witness).
---   - Cannot skip from Arrived directly to Committed without classification.
+--   - The only way from Arrived straight to Committed is to abort (drop a
+--     malformed packet); every other packet is classified first.
 --   - Cannot go backwards from Decided to Arrived.
 --   - NAT actions (DNAT/SNAT/Masquerade) require Tracking or Tracked state.
 
@@ -158,6 +159,12 @@ committedIsTerminal _ impossible
 public export
 cannotSkipToDecided : ValidPacketTransition Arrived Decided -> Void
 cannotSkipToDecided _ impossible
+
+||| The only transition from Arrived to Committed is the abort of a malformed
+||| packet.
+public export
+arrivedCommitIsAbort : (t : ValidPacketTransition Arrived Committed) -> t = AbortArrived
+arrivedCommitIsAbort AbortArrived = Refl
 
 ||| Cannot go backwards from Decided to Arrived.
 public export
