@@ -21,6 +21,7 @@
 
 module DbserverABI.Types
 
+import Data.Maybe
 import Dbserver.Types
 
 %default total
@@ -321,6 +322,22 @@ validateSessionTransition DSTransaction   DSDisconnecting = Just DisconnectFromT
 validateSessionTransition DSExecuting     DSDisconnecting = Just DisconnectFromExec
 validateSessionTransition DSDisconnecting DSIdle          = Just CleanupDone
 validateSessionTransition _               _               = Nothing
+
+||| validateSessionTransition finds a witness for every pair that ValidSessionTransition allows.
+public export
+validateSessionTransitionComplete : ValidSessionTransition from to -> isJust (validateSessionTransition from to) = True
+validateSessionTransitionComplete ClientConnected      = Refl
+validateSessionTransitionComplete BeginTransaction     = Refl
+validateSessionTransitionComplete ExecuteFromConnected = Refl
+validateSessionTransitionComplete ExecuteInTransaction = Refl
+validateSessionTransitionComplete QueryDoneConnected   = Refl
+validateSessionTransitionComplete QueryDoneTransaction = Refl
+validateSessionTransitionComplete BeginFinalise        = Refl
+validateSessionTransitionComplete FinaliseDone         = Refl
+validateSessionTransitionComplete DisconnectFromConn   = Refl
+validateSessionTransitionComplete DisconnectFromTx     = Refl
+validateSessionTransitionComplete DisconnectFromExec   = Refl
+validateSessionTransitionComplete CleanupDone          = Refl
 
 ---------------------------------------------------------------------------
 -- Impossibility proofs

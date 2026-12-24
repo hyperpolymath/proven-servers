@@ -33,6 +33,7 @@
 
 module DHCPABI.Transitions
 
+import Data.Maybe
 import DHCPABI.Layout
 
 %default total
@@ -216,6 +217,18 @@ validateDhcpTransition OfferSent        Idle             = Just AbortOffer
 validateDhcpTransition RequestReceived  Idle             = Just AbortRequest
 validateDhcpTransition _                _                = Nothing
 
+||| validateDhcpTransition finds a witness for every pair that ValidDhcpTransition allows.
+public export
+validateDhcpTransitionComplete : ValidDhcpTransition from to -> isJust (validateDhcpTransition from to) = True
+validateDhcpTransitionComplete ReceiveDiscover = Refl
+validateDhcpTransitionComplete SendOffer       = Refl
+validateDhcpTransitionComplete ReceiveRequest  = Refl
+validateDhcpTransitionComplete SendAck         = Refl
+validateDhcpTransitionComplete SendNak         = Refl
+validateDhcpTransitionComplete AbortDiscover   = Refl
+validateDhcpTransitionComplete AbortOffer      = Refl
+validateDhcpTransitionComplete AbortRequest    = Refl
+
 ||| Check whether a lease state transition is valid.
 public export
 validateLeaseTransition : (from : LeaseState) -> (to : LeaseState)
@@ -231,3 +244,17 @@ validateLeaseTransition Expired   Available = Just ReclaimAddress
 validateLeaseTransition Bound     Available = Just ReleaseLease
 validateLeaseTransition Offered   Available = Just DeclineOffer
 validateLeaseTransition _         _         = Nothing
+
+||| validateLeaseTransition finds a witness for every pair that ValidLeaseTransition allows.
+public export
+validateLeaseTransitionComplete : ValidLeaseTransition from to -> isJust (validateLeaseTransition from to) = True
+validateLeaseTransitionComplete AllocateOffer  = Refl
+validateLeaseTransitionComplete BindLease      = Refl
+validateLeaseTransitionComplete BeginRenew     = Refl
+validateLeaseTransitionComplete RenewSuccess   = Refl
+validateLeaseTransitionComplete BeginRebind    = Refl
+validateLeaseTransitionComplete RebindSuccess  = Refl
+validateLeaseTransitionComplete ExpireLease    = Refl
+validateLeaseTransitionComplete ReclaimAddress = Refl
+validateLeaseTransitionComplete ReleaseLease   = Refl
+validateLeaseTransitionComplete DeclineOffer   = Refl

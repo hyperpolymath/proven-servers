@@ -7,8 +7,8 @@
 -- for C interop. Each type gets a total encoder, partial decoder, and
 -- roundtrip proof (encode then decode = identity).
 --
--- Tag values here MUST match the C header (generated/abi/syslog.h) and the
--- Zig FFI enums (ffi/zig/src/syslog.zig) exactly.
+-- Tag values here MUST match the Zig FFI enums (ffi/zig/src/syslog.zig)
+-- exactly. This package has no C header.
 --
 -- Types covered:
 --   Severity  (8 constructors, tags 0-7)

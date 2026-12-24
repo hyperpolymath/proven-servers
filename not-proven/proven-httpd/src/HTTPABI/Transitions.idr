@@ -20,6 +20,7 @@
 
 module HTTPABI.Transitions
 
+import Data.Maybe
 import HTTPABI.Layout
 
 %default total
@@ -157,3 +158,19 @@ validateHttpTransition HeadersParsed Sent          = Just AbortHeadersParsed
 validateHttpTransition BodyReceiving Sent          = Just AbortBodyReceiving
 validateHttpTransition Complete      Sent          = Just AbortComplete
 validateHttpTransition _             _             = Nothing
+
+||| validateHttpTransition finds a witness for every pair that ValidHttpTransition allows.
+public export
+validateHttpTransitionComplete : ValidHttpTransition from to -> isJust (validateHttpTransition from to) = True
+validateHttpTransitionComplete StartReceiving     = Refl
+validateHttpTransitionComplete ParseHeaders       = Refl
+validateHttpTransitionComplete StartBody          = Refl
+validateHttpTransitionComplete NoBodyComplete     = Refl
+validateHttpTransitionComplete BodyDone           = Refl
+validateHttpTransitionComplete BeginResponse      = Refl
+validateHttpTransitionComplete FinishSend         = Refl
+validateHttpTransitionComplete KeepAliveRecycle   = Refl
+validateHttpTransitionComplete AbortReceiving     = Refl
+validateHttpTransitionComplete AbortHeadersParsed = Refl
+validateHttpTransitionComplete AbortBodyReceiving = Refl
+validateHttpTransitionComplete AbortComplete      = Refl

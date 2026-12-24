@@ -18,6 +18,7 @@
 
 module TLSABI.Transitions
 
+import Data.Maybe
 import TLS.Types
 
 %default total
@@ -151,3 +152,21 @@ validateHandshakeTransition Certificate         Closed              = Just Abort
 validateHandshakeTransition CertificateVerify   Closed              = Just AbortCertVerify
 validateHandshakeTransition Finished            Closed              = Just AbortFinished
 validateHandshakeTransition _ _                                     = Nothing
+
+||| validateHandshakeTransition finds a witness for every pair that ValidHandshakeTransition allows.
+public export
+validateHandshakeTransitionComplete : ValidHandshakeTransition from to -> isJust (validateHandshakeTransition from to) = True
+validateHandshakeTransitionComplete SvrHelloReply    = Refl
+validateHandshakeTransitionComplete SendEncExt       = Refl
+validateHandshakeTransitionComplete SendCert         = Refl
+validateHandshakeTransitionComplete SendCertVerify   = Refl
+validateHandshakeTransitionComplete SendFinished     = Refl
+validateHandshakeTransitionComplete HandshakeDone    = Refl
+validateHandshakeTransitionComplete KeyUpdate        = Refl
+validateHandshakeTransitionComplete GracefulClose    = Refl
+validateHandshakeTransitionComplete AbortClientHello = Refl
+validateHandshakeTransitionComplete AbortServerHello = Refl
+validateHandshakeTransitionComplete AbortEncExt      = Refl
+validateHandshakeTransitionComplete AbortCert        = Refl
+validateHandshakeTransitionComplete AbortCertVerify  = Refl
+validateHandshakeTransitionComplete AbortFinished    = Refl

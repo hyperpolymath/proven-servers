@@ -16,6 +16,7 @@
 
 module WireABI.Transitions
 
+import Data.Maybe
 import Wire.Types
 
 %default total
@@ -124,3 +125,15 @@ validateCodecTransition Decoding Failed   = Just FailDecode
 validateCodecTransition Failed   Idle     = Just ResetFailed
 validateCodecTransition Complete Idle     = Just ResetComplete
 validateCodecTransition _ _               = Nothing
+
+||| validateCodecTransition finds a witness for every pair that ValidCodecTransition allows.
+public export
+validateCodecTransitionComplete : ValidCodecTransition from to -> isJust (validateCodecTransition from to) = True
+validateCodecTransitionComplete BeginEncode   = Refl
+validateCodecTransitionComplete BeginDecode   = Refl
+validateCodecTransitionComplete FinalizeEnc   = Refl
+validateCodecTransitionComplete FinalizeDec   = Refl
+validateCodecTransitionComplete FailEncode    = Refl
+validateCodecTransitionComplete FailDecode    = Refl
+validateCodecTransitionComplete ResetFailed   = Refl
+validateCodecTransitionComplete ResetComplete = Refl

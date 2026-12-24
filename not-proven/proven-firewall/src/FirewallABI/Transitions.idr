@@ -21,6 +21,7 @@
 
 module FirewallABI.Transitions
 
+import Data.Maybe
 import Firewall.Types
 
 %default total
@@ -228,6 +229,18 @@ validatePacketTransition Classified     Committed      = Just AbortClassified
 validatePacketTransition ChainTraversal Committed      = Just AbortTraversal
 validatePacketTransition _              _              = Nothing
 
+||| validatePacketTransition finds a witness for every pair that ValidPacketTransition allows.
+public export
+validatePacketTransitionComplete : ValidPacketTransition from to -> isJust (validatePacketTransition from to) = True
+validatePacketTransitionComplete ClassifyPacket  = Refl
+validatePacketTransitionComplete BeginChain      = Refl
+validatePacketTransitionComplete MatchRule       = Refl
+validatePacketTransitionComplete DefaultPolicy   = Refl
+validatePacketTransitionComplete CommitAction    = Refl
+validatePacketTransitionComplete AbortArrived    = Refl
+validatePacketTransitionComplete AbortClassified = Refl
+validatePacketTransitionComplete AbortTraversal  = Refl
+
 ||| Check whether a connection tracking state transition is valid.
 public export
 validateConnTrackTransition : (from : ConnTrackState) -> (to : ConnTrackState)
@@ -236,3 +249,10 @@ validateConnTrackTransition Untracked Tracking = Just BeginTracking
 validateConnTrackTransition Tracking  Tracked  = Just CompleteTrack
 validateConnTrackTransition Tracked   Expired  = Just ExpireConn
 validateConnTrackTransition _         _        = Nothing
+
+||| validateConnTrackTransition finds a witness for every pair that ValidConnTrackTransition allows.
+public export
+validateConnTrackTransitionComplete : ValidConnTrackTransition from to -> isJust (validateConnTrackTransition from to) = True
+validateConnTrackTransitionComplete BeginTracking = Refl
+validateConnTrackTransitionComplete CompleteTrack = Refl
+validateConnTrackTransitionComplete ExpireConn    = Refl

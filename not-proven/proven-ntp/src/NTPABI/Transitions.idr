@@ -27,6 +27,7 @@
 
 module NTPABI.Transitions
 
+import Data.Maybe
 import NTPABI.Layout
 
 %default total
@@ -128,6 +129,14 @@ validateExchangeTransition TimestampCalculated ResponseSent        = Just SendRe
 validateExchangeTransition ResponseSent        Idle                = Just ResetExchange
 validateExchangeTransition _                   _                   = Nothing
 
+||| validateExchangeTransition finds a witness for every pair that ValidExchangeTransition allows.
+public export
+validateExchangeTransitionComplete : ValidExchangeTransition from to -> isJust (validateExchangeTransition from to) = True
+validateExchangeTransitionComplete ReceiveRequest      = Refl
+validateExchangeTransitionComplete CalculateTimestamps = Refl
+validateExchangeTransitionComplete SendResponse        = Refl
+validateExchangeTransitionComplete ResetExchange       = Refl
+
 ---------------------------------------------------------------------------
 -- ValidDisciplineTransition: exhaustive enumeration of legal clock
 -- discipline state transitions (RFC 5905 Section 12).
@@ -214,6 +223,19 @@ validateDisciplineTransition Panic Unset = Just Recovery
 validateDisciplineTransition Sync  Freq  = Just LostLock
 validateDisciplineTransition _     _     = Nothing
 
+||| validateDisciplineTransition finds a witness for every pair that ValidDisciplineTransition allows.
+public export
+validateDisciplineTransitionComplete : ValidDisciplineTransition from to -> isJust (validateDisciplineTransition from to) = True
+validateDisciplineTransitionComplete FirstSample    = Refl
+validateDisciplineTransitionComplete Stabilise      = Refl
+validateDisciplineTransitionComplete Lock           = Refl
+validateDisciplineTransitionComplete PanicFromUnset = Refl
+validateDisciplineTransitionComplete PanicFromSpike = Refl
+validateDisciplineTransitionComplete PanicFromFreq  = Refl
+validateDisciplineTransitionComplete PanicFromSync  = Refl
+validateDisciplineTransitionComplete Recovery       = Refl
+validateDisciplineTransitionComplete LostLock       = Refl
+
 ---------------------------------------------------------------------------
 -- Exchange lifecycle GADT: typed sequence of transitions.
 -- Ensures that a complete exchange follows the exact protocol order.
@@ -296,6 +318,12 @@ validateModeResponse : (request : Bits8) -> (response : Bits8)
 validateModeResponse 3 4 = Just ClientToServer
 validateModeResponse 1 2 = Just ActiveToPassive
 validateModeResponse _ _ = Nothing
+
+||| validateModeResponse finds a witness for every pair that ValidModeResponse allows.
+public export
+validateModeResponseComplete : ValidModeResponse from to -> isJust (validateModeResponse from to) = True
+validateModeResponseComplete ClientToServer  = Refl
+validateModeResponseComplete ActiveToPassive = Refl
 
 ---------------------------------------------------------------------------
 -- Clock discipline safety invariants

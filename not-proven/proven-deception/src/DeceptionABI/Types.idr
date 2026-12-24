@@ -7,8 +7,8 @@
 -- for C interop. Each type gets a total encoder, partial decoder, and
 -- roundtrip proof (encode then decode = identity).
 --
--- Tag values here MUST match the C header (generated/abi/deception.h) and the
--- Zig FFI enums (ffi/zig/src/deception.zig) exactly.
+-- Tag values here MUST match the Zig FFI enums (ffi/zig/src/deception.zig)
+-- exactly. This package has no C header.
 --
 -- Types covered:
 --   DecoyType      (6 constructors, tags 0-5)

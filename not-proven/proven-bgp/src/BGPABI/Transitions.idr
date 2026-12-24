@@ -20,6 +20,7 @@
 
 module BGPABI.Transitions
 
+import Data.Maybe
 import BGP.FSM
 import BGPABI.Layout
 
@@ -192,6 +193,27 @@ validateBGPTransition OpenConfirm Idle        = Just OpenConfToIdle
 validateBGPTransition Established Established = Just EstabToEstab
 validateBGPTransition Established Idle        = Just EstabToIdle
 validateBGPTransition _           _           = Nothing
+
+||| validateBGPTransition finds a witness for every pair that ValidBGPTransition allows.
+public export
+validateBGPTransitionComplete : ValidBGPTransition from to -> isJust (validateBGPTransition from to) = True
+validateBGPTransitionComplete IdleToConnect      = Refl
+validateBGPTransitionComplete ConnectToOpenSent  = Refl
+validateBGPTransitionComplete ConnectToActive    = Refl
+validateBGPTransitionComplete ConnectToOpenConf  = Refl
+validateBGPTransitionComplete ConnectToIdle      = Refl
+validateBGPTransitionComplete ActiveToConnect    = Refl
+validateBGPTransitionComplete ActiveToOpenSent   = Refl
+validateBGPTransitionComplete ActiveToOpenConf   = Refl
+validateBGPTransitionComplete ActiveToIdle       = Refl
+validateBGPTransitionComplete OpenSentToOpenConf = Refl
+validateBGPTransitionComplete OpenSentToActive   = Refl
+validateBGPTransitionComplete OpenSentToIdle     = Refl
+validateBGPTransitionComplete OpenConfToEstab    = Refl
+validateBGPTransitionComplete OpenConfToOpenConf = Refl
+validateBGPTransitionComplete OpenConfToIdle     = Refl
+validateBGPTransitionComplete EstabToEstab       = Refl
+validateBGPTransitionComplete EstabToIdle        = Refl
 
 ---------------------------------------------------------------------------
 -- The FSM follows the relation
