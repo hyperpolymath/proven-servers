@@ -17,5 +17,7 @@ modules = CLI
         , CLI.Command
         , CLI.Parser
         , CLI.Help
+        , CLIABI.Types
+        , CLIABI.Foreign
 
 -- depends = proven

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath) <j.d.a.jewell@open.ac.uk>
 #
-# This runs a bounded selected-package build/test sweep. It is not a complete
+# This builds and checks every maintained Idris2 package and runs every Zig test target. It is not a complete
 # repository matrix, a cross-language conformance suite, or a benchmark job.
 
 name: Selected Package Tests
@@ -15,6 +15,8 @@ on:
       - 'bindings/**'
       - 'tests/**'
       - 'tools/**'
+      - 'src/abi/**'
+      - 'ffi/**'
       - 'Justfile'
       - '.github/workflows/selected-package-tests.yml'
       - '.github/workflows/repository-static-checks.yml'
