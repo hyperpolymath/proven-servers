@@ -11,6 +11,7 @@ module HTTP.Request
 
 import HTTP.Method
 import HTTP.Status
+import Data.String
 
 %default total
 

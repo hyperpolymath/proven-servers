@@ -19,6 +19,7 @@ import HTTP.Status
 import HTTP.Request
 import HTTP.Response
 import HTTP.Router
+import Data.String
 
 %default total
 
@@ -28,26 +29,22 @@ import HTTP.Router
 
 ||| Handler for the root path. Returns a welcome message.
 indexHandler : Handler
-indexHandler _ _ = textResponse OK "Welcome to proven-httpd!"
-                   |> withServer serverIdent
+indexHandler _ _ = withServer serverIdent $ textResponse OK "Welcome to proven-httpd!"
 
 ||| Handler for /health endpoint. Returns server health status.
 healthHandler : Handler
-healthHandler _ _ = jsonResponse OK "{\"status\": \"healthy\", \"server\": \"proven-httpd\"}"
-                    |> withServer serverIdent
+healthHandler _ _ = withServer serverIdent $ jsonResponse OK "{\"status\": \"healthy\", \"server\": \"proven-httpd\"}"
 
 ||| Handler for /users/:id endpoint. Extracts the captured user ID.
 userHandler : Handler
 userHandler req params =
   case lookupParam "id" params of
     Nothing => errorResponse InternalError
-    Just uid => jsonResponse OK ("{\"user_id\": \"" ++ uid ++ "\"}")
-                |> withServer serverIdent
+    Just uid => withServer serverIdent $ jsonResponse OK ("{\"user_id\": \"" ++ uid ++ "\"}")
 
 ||| Handler for /echo endpoint. Echoes back the request body.
 echoHandler : Handler
-echoHandler req _ = textResponse OK req.body
-                    |> withServer serverIdent
+echoHandler req _ = withServer serverIdent $ textResponse OK req.body
 
 -- ============================================================================
 -- Route table
@@ -123,9 +120,9 @@ demoSerialisation : IO ()
 demoSerialisation = do
   putStrLn "\n--- HTTP Response Serialisation Demo ---\n"
 
-  let resp = htmlResponse OK "<html><body><h1>Hello</h1></body></html>"
-             |> withServer serverIdent
-             |> addHeader "x-powered-by" "proven"
+  let resp = addHeader "x-powered-by" "proven"
+           $ withServer serverIdent
+           $ htmlResponse OK "<html><body><h1>Hello</h1></body></html>"
 
   putStrLn "Serialised response:"
   putStrLn "----"
@@ -153,8 +150,6 @@ demoMethods = do
       ++ padRight 6 ' ' (if isSafe m then "yes" else "no")
       ++ padRight 12 ' ' (if isIdempotent m then "yes" else "no")
       ++ (if hasRequestBody m then "yes" else "no")
-    padRight : Nat -> Char -> String -> String
-    padRight n c s = s ++ pack (replicate (minus n (length s)) c)
 
 -- ============================================================================
 -- Main

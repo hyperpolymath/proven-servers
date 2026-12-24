@@ -14,6 +14,9 @@ import HTTP.Method
 import HTTP.Status
 import HTTP.Request
 import HTTP.Response
+import Data.List
+import Data.List1
+import Data.String
 
 %default total
 

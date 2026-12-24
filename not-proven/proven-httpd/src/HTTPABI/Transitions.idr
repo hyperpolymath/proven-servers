@@ -10,7 +10,7 @@
 --
 -- With additional edges:
 --   HeadersParsed --> Complete          (no-body requests like GET/HEAD)
---   Any non-Sent state --> Sent        (error abort sends error response)
+--   Any state from Receiving to Complete --> Sent        (error abort sends error response)
 --   Sent --> Idle                      (keep-alive recycle)
 --   Sent is terminal for non-keep-alive connections
 --
@@ -126,7 +126,12 @@ public export
 cannotUndoResponse : ValidHttpTransition Responding HeadersParsed -> Void
 cannotUndoResponse _ impossible
 
-||| Cannot recycle from a non-Sent state.
+||| Only a connection in the Sent state can be recycled.
+public export
+recycleOnlyFromSent : ValidHttpTransition s Idle -> s = Sent
+recycleOnlyFromSent KeepAliveRecycle = Refl
+
+||| In particular, an Idle connection cannot be recycled.
 public export
 cannotRecycleFromIdle : ValidHttpTransition Idle Idle -> Void
 cannotRecycleFromIdle _ impossible
