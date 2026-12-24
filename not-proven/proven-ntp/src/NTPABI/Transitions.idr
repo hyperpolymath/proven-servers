@@ -80,8 +80,13 @@ data CanResetExchange : ExchangeState -> Type where
 
 ||| Cannot receive a request while already processing one.
 public export
-cannotReceiveWhileProcessing : ValidExchangeTransition RequestReceived Idle -> Void
+cannotReceiveWhileProcessing : CanReceiveRequest RequestReceived -> Void
 cannotReceiveWhileProcessing _ impossible
+
+||| Cannot drop a received request by going straight back to Idle.
+public export
+cannotAbandonRequest : ValidExchangeTransition RequestReceived Idle -> Void
+cannotAbandonRequest _ impossible
 
 ||| Cannot skip calculation and send response directly from Idle.
 public export
@@ -225,14 +230,22 @@ data ExchangeTrace : ExchangeState -> ExchangeState -> Type where
       -> ExchangeTrace mid end
       -> ExchangeTrace s end
 
-||| A complete NTP exchange: Idle -> ResponseSent.
-||| This is the only valid full-cycle trace through the protocol.
+||| A complete NTP exchange: Idle -> ResponseSent, without a reset between.
 public export
 completeExchange : ExchangeTrace Idle ResponseSent
 completeExchange = Step ReceiveRequest
                  $ Step CalculateTimestamps
                  $ Step SendResponse
                  $ Done
+
+||| Each state has only one next state, so a run can only follow the order
+||| above (going round again after a reset).
+public export
+exchangeNextUnique : ValidExchangeTransition s a -> ValidExchangeTransition s b -> a = b
+exchangeNextUnique ReceiveRequest      ReceiveRequest      = Refl
+exchangeNextUnique CalculateTimestamps CalculateTimestamps = Refl
+exchangeNextUnique SendResponse        SendResponse        = Refl
+exchangeNextUnique ResetExchange       ResetExchange       = Refl
 
 ||| A complete NTP exchange cycle: Idle -> Idle (including reset).
 public export
@@ -287,22 +300,43 @@ validateModeResponse _ _ = Nothing
 ---------------------------------------------------------------------------
 -- Clock discipline safety invariants
 --
--- These composite proofs demonstrate higher-level safety properties
--- of the clock discipline algorithm.
+-- Properties of whole runs of the clock discipline state machine.
 ---------------------------------------------------------------------------
 
-||| Proof that the discipline algorithm must pass through Spike and Freq
-||| before reaching Sync.  This guarantees frequency estimation occurs
-||| before phase-lock, preventing wild oscillation.
+||| A run of discipline transitions from one state to another, latest step
+||| last.
 public export
-disciplineToSync : ValidDisciplineTransition Unset Spike
-               -> ValidDisciplineTransition Spike Freq
-               -> ValidDisciplineTransition Freq Sync
-               -> ()
-disciplineToSync FirstSample Stabilise Lock = ()
+data DisciplineTrace : ClockDisciplineState -> ClockDisciplineState -> Type where
+  ||| The empty run.
+  Start : DisciplineTrace s s
+  ||| A run followed by one more step.
+  Then  : DisciplineTrace s mid
+       -> ValidDisciplineTransition mid end
+       -> DisciplineTrace s end
+
+||| The given state occurs somewhere in the run.
+public export
+data Visits : ClockDisciplineState -> DisciplineTrace a b -> Type where
+  ||| It is the state the run ends in.
+  AtEnd   : {0 t : DisciplineTrace a b} -> Visits b t
+  ||| It occurs before the last step.
+  Earlier : {0 t : DisciplineTrace a mid} -> {0 step : ValidDisciplineTransition mid b}
+         -> Visits st t -> Visits st (Then t step)
+
+||| Every run from Unset to Freq passes through Spike.
+public export
+disciplineToFreq : (t : DisciplineTrace Unset Freq) -> Visits Spike t
+disciplineToFreq (Then _ Stabilise)            = Earlier AtEnd
+disciplineToFreq (Then (Then t Lock) LostLock) = Earlier (Earlier (disciplineToFreq t))
+
+||| Proof that the discipline algorithm must pass through Spike and Freq
+||| before reaching Sync: every run from Unset to Sync visits both.
+public export
+disciplineToSync : (t : DisciplineTrace Unset Sync) -> (Visits Spike t, Visits Freq t)
+disciplineToSync (Then t Lock) = (Earlier (disciplineToFreq t), Earlier AtEnd)
 
 ||| Proof that recovery from Panic always returns to Unset (not directly
 ||| to Sync or Freq), requiring the full discipline sequence to restart.
 public export
-panicRecoveryRestartsFromUnset : ValidDisciplineTransition Panic Unset
-panicRecoveryRestartsFromUnset = Recovery
+panicRecoveryRestartsFromUnset : ValidDisciplineTransition Panic s -> s = Unset
+panicRecoveryRestartsFromUnset Recovery = Refl

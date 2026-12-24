@@ -11,6 +11,8 @@
 
 module NTP.Filter
 
+import Data.List
+import Data.Nat
 import NTP.Timestamp
 
 %default total
@@ -74,6 +76,21 @@ addSample sample filt =
   let tagged = { epoch := filt.nextEpoch } sample
       newSamples = take filterSize (tagged :: filt.samples)
   in MkClockFilter newSamples (filt.nextEpoch + 1)
+
+||| Taking n elements of a list yields at most n of them.
+public export
+takeAtMost : (n : Nat) -> (xs : List a) -> LTE (length (take n xs)) n
+takeAtMost 0     _         = LTEZero
+takeAtMost (S _) []        = LTEZero
+takeAtMost (S k) (_ :: xs) = LTESucc (takeAtMost k xs)
+
+||| Whatever the register held before, after adding a sample it holds at most
+||| filterSize samples.
+public export
+addSampleBounded : (sample : ClockSample) -> (filt : ClockFilter)
+                -> LTE (length (addSample sample filt).samples) NTP.Filter.filterSize
+addSampleBounded sample filt =
+  takeAtMost filterSize ({ epoch := filt.nextEpoch } sample :: filt.samples)
 
 ||| Create a sample from NTP exchange timestamps.
 ||| Computes offset and delay from the four timestamps (t1, t2, t3, t4).

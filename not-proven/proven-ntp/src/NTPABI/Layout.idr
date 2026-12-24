@@ -22,6 +22,9 @@ module NTPABI.Layout
 
 import NTP.Mode
 import NTP.Stratum
+import Data.List
+import Data.Maybe
+import Decidable.Equality
 
 %default total
 
@@ -488,27 +491,87 @@ ntpErrorRoundtrip NtpStratumTooHigh = Refl
 ---------------------------------------------------------------------------
 -- Stratum boundedness proofs
 --
--- RFC 5905 Section 7.3 specifies stratum values 0-16.
--- These proofs guarantee the ABI layer never produces an out-of-range
--- stratum byte.
+-- RFC 5905 Section 7.3 specifies stratum values 0-16. The Stratum type
+-- itself accepts any Nat as a secondary level, so the claims about encoding
+-- are made for strata that are in range.
 ---------------------------------------------------------------------------
 
-||| Proof: stratumToTag always produces a value in [0..16].
-||| This guarantees the C-ABI layer never sends a reserved stratum value
-||| (17-255) to the Zig FFI.
+||| Whether a stratum is one that RFC 5905 defines: a secondary reference
+||| must have a level from 2 to 15.
 public export
-stratumTagBounded : (s : Stratum) -> Either (stratumToTag s = 0)
-                                           (Either (stratumToTag s = 1)
-                                                   (Either (stratumToTag s = 16)
-                                                           ()))
-stratumTagBounded Unspecified        = Left Refl
-stratumTagBounded PrimaryReference   = Right (Left Refl)
-stratumTagBounded Unsynchronised     = Right (Right (Left Refl))
-stratumTagBounded (SecondaryReference _) = Right (Right (Right ()))
+stratumInRange : Stratum -> Bool
+stratumInRange (SecondaryReference n) = n >= 2 && n <= 15
+stratumInRange _                      = True
 
-||| Proof: tagToStratum rejects reserved stratum values (> 16).
-||| Any byte value outside [0..16] maps to Nothing, preventing the
-||| construction of an invalid Stratum from wire data.
+||| Proof: for a stratum in range, stratumToTag produces a value in [0..16].
+||| The condition is needed: see stratumTagUnbounded.
+public export
+stratumTagBounded : (s : Stratum) -> stratumInRange s = True -> (stratumToTag s <= 16) = True
+stratumTagBounded Unspecified            _ = Refl
+stratumTagBounded PrimaryReference       _ = Refl
+stratumTagBounded Unsynchronised         _ = Refl
+stratumTagBounded (SecondaryReference 0) Refl impossible
+stratumTagBounded (SecondaryReference 1) Refl impossible
+stratumTagBounded (SecondaryReference 2) _ = Refl
+stratumTagBounded (SecondaryReference 3) _ = Refl
+stratumTagBounded (SecondaryReference 4) _ = Refl
+stratumTagBounded (SecondaryReference 5) _ = Refl
+stratumTagBounded (SecondaryReference 6) _ = Refl
+stratumTagBounded (SecondaryReference 7) _ = Refl
+stratumTagBounded (SecondaryReference 8) _ = Refl
+stratumTagBounded (SecondaryReference 9) _ = Refl
+stratumTagBounded (SecondaryReference 10) _ = Refl
+stratumTagBounded (SecondaryReference 11) _ = Refl
+stratumTagBounded (SecondaryReference 12) _ = Refl
+stratumTagBounded (SecondaryReference 13) _ = Refl
+stratumTagBounded (SecondaryReference 14) _ = Refl
+stratumTagBounded (SecondaryReference 15) _ = Refl
+stratumTagBounded (SecondaryReference (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S _))))))))))))))))) Refl impossible
+
+||| A secondary level out of range is encoded as it stands, so stratumToTag
+||| on its own does not keep reserved values away from the Zig FFI (which
+||| rejects values above 16 in ntp_create and ntp_set_stratum).
+public export
+stratumTagUnbounded : stratumToTag (SecondaryReference 17) = 17
+stratumTagUnbounded = Refl
+
+||| Proof: encoding then decoding a stratum in range is the identity.
+public export
+stratumRoundtrip : (s : Stratum) -> stratumInRange s = True
+                -> tagToStratum (stratumToTag s) = Just s
+stratumRoundtrip Unspecified            _ = Refl
+stratumRoundtrip PrimaryReference       _ = Refl
+stratumRoundtrip Unsynchronised         _ = Refl
+stratumRoundtrip (SecondaryReference 0) Refl impossible
+stratumRoundtrip (SecondaryReference 1) Refl impossible
+stratumRoundtrip (SecondaryReference 2) _ = Refl
+stratumRoundtrip (SecondaryReference 3) _ = Refl
+stratumRoundtrip (SecondaryReference 4) _ = Refl
+stratumRoundtrip (SecondaryReference 5) _ = Refl
+stratumRoundtrip (SecondaryReference 6) _ = Refl
+stratumRoundtrip (SecondaryReference 7) _ = Refl
+stratumRoundtrip (SecondaryReference 8) _ = Refl
+stratumRoundtrip (SecondaryReference 9) _ = Refl
+stratumRoundtrip (SecondaryReference 10) _ = Refl
+stratumRoundtrip (SecondaryReference 11) _ = Refl
+stratumRoundtrip (SecondaryReference 12) _ = Refl
+stratumRoundtrip (SecondaryReference 13) _ = Refl
+stratumRoundtrip (SecondaryReference 14) _ = Refl
+stratumRoundtrip (SecondaryReference 15) _ = Refl
+stratumRoundtrip (SecondaryReference (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S _))))))))))))))))) Refl impossible
+
+||| The given number of consecutive bytes, starting at the given value.
+public export
+bytesFrom : (start : Integer) -> (count : Nat) -> List Bits8
+bytesFrom _     0     = []
+bytesFrom start (S k) = cast start :: bytesFrom (start + 1) k
+
+||| Proof: tagToStratum rejects every reserved byte, 17 to 255.
+public export
+reservedStrataRejected : all (\b => isNothing (tagToStratum b)) (bytesFrom 17 239) = True
+reservedStrataRejected = Refl
+
+||| Proof: tagToStratum rejects 17, the first reserved value.
 public export
 reservedStratumRejected : tagToStratum 17 = Nothing
 reservedStratumRejected = Refl
@@ -541,13 +604,14 @@ stratumRoundtrip16 = Refl
 ---------------------------------------------------------------------------
 
 ||| A validated poll interval exponent in the range [4..17].
-||| The type-level Nat constraint prevents construction of out-of-range
-||| values.
+||| The constructor needs a proof of the range, which the compiler finds for
+||| a known number; no value with an exponent out of range can be built.
 public export
 data ValidPollInterval : Type where
   ||| A poll interval with its exponent value.
-  ||| The caller must verify the Nat is in [4..17] before constructing.
-  MkValidPoll : (exponent : Nat) -> ValidPollInterval
+  MkValidPoll : (exponent : Nat)
+             -> {auto 0 inRange : (exponent >= 4 && exponent <= 17) = True}
+             -> ValidPollInterval
 
 ||| Size of the poll interval field in the ABI (1 byte).
 public export
@@ -570,9 +634,9 @@ public export
 validatePollInterval : Bits8 -> Maybe ValidPollInterval
 validatePollInterval n =
   let nat = cast {to=Nat} n
-  in if nat >= 4 && nat <= 17
-       then Just (MkValidPoll nat)
-       else Nothing
+  in case decEq (nat >= 4 && nat <= 17) True of
+       Yes _ => Just (MkValidPoll nat)
+       No _  => Nothing
 
 ||| Proof: poll exponent 3 (too low, 8 seconds) is rejected.
 public export
@@ -604,8 +668,8 @@ pollZeroRejected = Refl
 --
 -- NTP timestamps are 64-bit: 32 bits seconds + 32 bits fraction.
 -- The ABI uses two separate u32 fields rather than a single u64 to
--- avoid alignment issues in the C ABI.  These proofs document the
--- representation invariants.
+-- avoid alignment issues in the C ABI.  The sizes below are constants; the
+-- proofs fix their values and say nothing about the Zig struct itself.
 ---------------------------------------------------------------------------
 
 ||| Size of the NTP timestamp in the ABI (8 bytes: 4 seconds + 4 fraction).
@@ -613,11 +677,10 @@ public export
 ntpTimestampSize : Nat
 ntpTimestampSize = 8
 
-||| Proof: the timestamp representation uses exactly 8 bytes.
-||| This matches the RFC 5905 Section 6 timestamp format and ensures
-||| the Zig FFI NtpTimestamp struct is correctly sized.
+||| Proof: the timestamp size constant is 8 bytes, the size of the RFC 5905
+||| Section 6 timestamp format.
 public export
-timestampSizeCorrect : ntpTimestampSize = 8
+timestampSizeCorrect : NTPABI.Layout.ntpTimestampSize = 8
 timestampSizeCorrect = Refl
 
 ||| NTP packet size constant (48 bytes without extensions or MAC).
@@ -626,7 +689,7 @@ public export
 ntpPacketSize : Nat
 ntpPacketSize = 48
 
-||| Proof: NTP packet is exactly 48 bytes.
+||| Proof: the packet size constant is 48 bytes.
 public export
-packetSizeCorrect : ntpPacketSize = 48
+packetSizeCorrect : NTPABI.Layout.ntpPacketSize = 48
 packetSizeCorrect = Refl

@@ -10,6 +10,8 @@
 
 module NTP.Timestamp
 
+import Data.Nat
+
 %default total
 
 -- ============================================================================
@@ -118,7 +120,7 @@ toUnixSeconds : NTPTimestamp -> Maybe Nat
 toUnixSeconds ts =
   let ntpSecs = cast {to=Nat} ts.seconds
   in if ntpSecs >= ntpEpochOffset
-       then Just (ntpSecs - ntpEpochOffset)
+       then Just (minus ntpSecs ntpEpochOffset)
        else Nothing  -- Before Unix epoch (before 1970)
 
 ||| Convert Unix epoch seconds to an NTP timestamp (zero fraction).
