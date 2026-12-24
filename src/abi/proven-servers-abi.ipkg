@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: MPL-2.0
+-- Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+--
+-- The root example ABI that goes with ffi/zig/. Based on the corrected modules
+-- in rsr-template-repo (src/interface/Abi).
+
+package proven-servers-abi
+
+version = 0.1.0
+
+authors = "Jonathan D.A. Jewell"
+
+brief = "Root example ABI: result codes, handles and struct layout"
+
+sourcedir = "."
+
+depends = base, contrib
+
+modules = Abi.Types
+        , Abi.Layout
+        , Abi.Foreign

@@ -51,7 +51,7 @@ const ProxyServer = struct {
         const ipv6_addr = try net.Address.parseIp6(ipv6_addr_str, ipv6_port);
 
         // Bind IPv4 listener
-        var server = try ipv4_addr.listen(.{
+        const server = try ipv4_addr.listen(.{
             .reuse_address = true,
         });
 
@@ -152,11 +152,11 @@ fn splicePair(
 /// Accept loop: continuously accept IPv4 connections and spawn handlers.
 fn acceptLoop(server: *ProxyServer) void {
     while (server.running.load(.acquire)) {
-        const conn = server.ipv4_server.accept() catch |err| {
+        const conn = server.ipv4_server.accept() catch {
             if (!server.running.load(.acquire)) break;
             _ = server.failed_connections.fetchAdd(1, .release);
             // Brief pause on accept error to avoid tight loop
-            std.time.sleep(10 * std.time.ns_per_ms);
+            std.Thread.sleep(10 * std.time.ns_per_ms);
             continue;
         };
 
@@ -185,7 +185,7 @@ export fn typed_frame_router_start(
     ipv4_port: u16,
     ipv6_addr: [*:0]const u8,
     ipv6_port: u16,
-) callconv(.C) i64 {
+) callconv(.c) i64 {
     const v4 = std.mem.sliceTo(ipv4_addr, 0);
     const v6 = std.mem.sliceTo(ipv6_addr, 0);
 
@@ -208,7 +208,7 @@ export fn typed_frame_router_start(
 
 /// Stop the proxy server.
 /// C signature: void typed_frame_router_stop(ProxyHandle)
-export fn typed_frame_router_stop(_: i64) callconv(.C) void {
+export fn typed_frame_router_stop(_: i64) callconv(.c) void {
     if (global_server) |*server| {
         server.deinit();
         if (server.accept_thread) |t| t.join();
@@ -218,7 +218,7 @@ export fn typed_frame_router_stop(_: i64) callconv(.C) void {
 
 /// Get proxy statistics as JSON.
 /// C signature: const char* typed_frame_router_stats(ProxyHandle)
-export fn typed_frame_router_stats(_: i64) callconv(.C) [*:0]const u8 {
+export fn typed_frame_router_stats(_: i64) callconv(.c) [*:0]const u8 {
     // Return a static JSON string with current stats
     // In production this would be dynamically formatted
     if (global_server) |server| {
@@ -230,13 +230,13 @@ export fn typed_frame_router_stats(_: i64) callconv(.C) [*:0]const u8 {
 
 /// Check if splice(2) is available.
 /// C signature: uint8_t typed_frame_router_has_splice(void)
-export fn typed_frame_router_has_splice() callconv(.C) u8 {
+export fn typed_frame_router_has_splice() callconv(.c) u8 {
     return if (detectSplice()) 1 else 0;
 }
 
 /// Get active connection count.
 /// C signature: uint32_t typed_frame_router_active_count(ProxyHandle)
-export fn typed_frame_router_active_count(_: i64) callconv(.C) u32 {
+export fn typed_frame_router_active_count(_: i64) callconv(.c) u32 {
     if (global_server) |server| {
         return server.active_count.load(.acquire);
     }
