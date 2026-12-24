@@ -81,7 +81,7 @@ queryTypeRoundtrip Rollback    = Refl
 
 public export
 dataTypeToTag : DataType -> Bits8
-dataTypeToTag Integer   = 0
+dataTypeToTag IntegerType = 0
 dataTypeToTag Float     = 1
 dataTypeToTag Text      = 2
 dataTypeToTag Blob      = 3
@@ -93,7 +93,7 @@ dataTypeToTag Null      = 8
 
 public export
 tagToDataType : Bits8 -> Maybe DataType
-tagToDataType 0 = Just Integer
+tagToDataType 0 = Just IntegerType
 tagToDataType 1 = Just Float
 tagToDataType 2 = Just Text
 tagToDataType 3 = Just Blob
@@ -106,7 +106,7 @@ tagToDataType _ = Nothing
 
 public export
 dataTypeRoundtrip : (d : DataType) -> tagToDataType (dataTypeToTag d) = Just d
-dataTypeRoundtrip Integer   = Refl
+dataTypeRoundtrip IntegerType = Refl
 dataTypeRoundtrip Float     = Refl
 dataTypeRoundtrip Text      = Refl
 dataTypeRoundtrip Blob      = Refl

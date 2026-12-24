@@ -13,3 +13,5 @@ executable = "proven-dbserver"
 
 modules = Dbserver
         , Dbserver.Types
+        , DbserverABI.Types
+        , DbserverABI.Foreign

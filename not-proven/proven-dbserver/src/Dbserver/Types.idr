@@ -65,7 +65,7 @@ Show QueryType where
 public export
 data DataType : Type where
   ||| Signed integer (arbitrary precision).
-  Integer   : DataType
+  IntegerType : DataType
   ||| IEEE 754 double-precision floating point.
   Float     : DataType
   ||| UTF-8 text string.
@@ -85,7 +85,7 @@ data DataType : Type where
 
 export
 Show DataType where
-  show Integer   = "Integer"
+  show IntegerType = "Integer"
   show Float     = "Float"
   show Text      = "Text"
   show Blob      = "Blob"
