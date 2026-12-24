@@ -17,7 +17,7 @@ September audit, with Idris2 0.7.0 (the version CI pins) and Zig 0.15.2.
   132 encoders have no Zig enum to compare.
 * Every Zig test target outside `not-proven/` passes, after three packages were repaired.
 
-These say that the models are consistent and that the numbers match. They do not say that the Zig code
+These say that the models are consistent and that the numbers match. They do not say that a server is secure, or that the Zig code
 behaves like the models. The packages under `not-proven/` stay there for that reason: their Idris2 side is now
 checked like the rest, and their Zig side is unfinished.
 
