@@ -14,4 +14,4 @@ executable = "proven-deception"
 modules = Deception
         , Deception.Types
         , DeceptionABI.Types
-        , DeceptionABI.Foreign
+        , DeceptionABI.Transitions, DeceptionABI.Foreign

@@ -16,7 +16,7 @@ executable = "proven-nesy"
 
 modules = NeSy
         , NeSyABI.Types
-        , NeSyABI.Foreign
+        , NeSyABI.Transitions, NeSyABI.Foreign
         , NeSy.Types
         , NeSy.Reasoning
         , NeSy.Integration

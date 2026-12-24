@@ -13,6 +13,6 @@ executable = "proven-siem"
 
 modules = SIEM
         , SIEMABI.Types
-        , SIEMABI.Foreign
+        , SIEMABI.Transitions, SIEMABI.Foreign
         , SIEM.Types
         , Main

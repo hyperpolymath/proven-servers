@@ -13,6 +13,6 @@ executable = "proven-opcua"
 
 modules = OPCUA
         , OPCUAABI.Types
-        , OPCUAABI.Foreign
+        , OPCUAABI.Transitions, OPCUAABI.Foreign
         , OPCUA.Types
         , Main

@@ -11,4 +11,4 @@ sourcedir = "src"
 
 modules = DDS.Types
         , DDSABI.Foreign
-        , DDSABI.Types
+        , DDSABI.Transitions, DDSABI.Types

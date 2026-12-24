@@ -13,6 +13,6 @@ executable = "proven-semweb"
 
 modules = Semweb
         , SemwebABI.Types
-        , SemwebABI.Foreign
+        , SemwebABI.Transitions, SemwebABI.Foreign
         , Semweb.Types
         , Main

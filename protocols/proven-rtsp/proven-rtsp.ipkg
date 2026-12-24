@@ -13,6 +13,6 @@ executable = "proven-rtsp"
 
 modules = RTSP
         , RTSPABI.Types
-        , RTSPABI.Foreign
+        , RTSPABI.Transitions, RTSPABI.Foreign
         , RTSP.Types
         , Main

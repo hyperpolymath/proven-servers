@@ -14,4 +14,4 @@ executable = "proven-nfs"
 modules = NFS
         , NFS.Types
         , NFSABI.Types
-        , NFSABI.Foreign
+        , NFSABI.Transitions, NFSABI.Foreign

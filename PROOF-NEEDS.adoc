@@ -13,13 +13,13 @@ September audit, with Idris2 0.7.0 (the version CI pins) and Zig 0.15.2.
 * All 119 package directories under `protocols/`, `core/`, `connectors/`, `src/abi/` and `not-proven/` build, and
   Idris2 lists no name without a definition in any of their modules. `tools/check-proofs.sh` repeats this.
 * All 26 generated Zig tables are byte for byte what their Idris2 encoders emit (`tools/gen-abi.sh`).
-* The compiled Zig code allows exactly the state changes that 57 models allow, asked about all 65,536 pairs of
-  numbers for each (`tools/check-transitions.sh`). 46 servers have such a table in Zig and no model yet: airgap,
-  apiserver, appserver, backup, bfd, caldav, carddav, coap, container, dds, deception, diode, doh, doq, dot,
-  graphdb, hardened, honeypot, irc, mcp, mdns, media, metrics, modbus, monitor, nesy, netconf, neurosym, nfs, nts,
-  ocsp, odns, opcua, ospf, ptp, rtsp, sandbox, sdn, semweb, siem, telnet, tftp, triplestore, virt, voip and wasm.
-* 3,024 numbers in 517 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
-  132 encoders have no Zig enum to compare.
+* The compiled Zig code allows exactly the state changes that 102 models allow, asked about all 65,536 pairs of
+  numbers for each (`tools/check-transitions.sh`). 44 of these models were written down from the Zig tables on
+  24 December 2026: for them the check shows that neither side has changed alone, not that the table is right.
+  What each one proves is which states can be reached, and which are final. 19 models have no Zig table, and one
+  Zig table (`nts`) has no model yet.
+* 3,049 numbers in 522 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
+  136 encoders have no Zig enum to compare.
 * Every Zig test target outside `not-proven/` passes, after three packages were repaired.
 
 These say that the models are consistent, and that numbers and allowed state changes match. They do not say that a

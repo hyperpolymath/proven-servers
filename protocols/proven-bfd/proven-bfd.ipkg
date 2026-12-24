@@ -15,4 +15,4 @@ modules = BFD
         , BFD.Types
         , Main
         , BFDABI.Types
-        , BFDABI.Foreign
+        , BFDABI.Transitions, BFDABI.Foreign

@@ -15,4 +15,4 @@ modules = DoQ
         , DoQ.Types
         , Main
         , DoQABI.Types
-        , DoQABI.Foreign
+        , DoQABI.Transitions, DoQABI.Foreign

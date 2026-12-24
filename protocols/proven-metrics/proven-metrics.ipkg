@@ -13,5 +13,5 @@ executable = "proven-metrics"
 
 modules = Metrics
         , MetricsABI.Types
-        , MetricsABI.Foreign
+        , MetricsABI.Transitions, MetricsABI.Foreign
         , Metrics.Types

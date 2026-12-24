@@ -16,6 +16,6 @@ executable = "proven-mcp"
 
 modules = Main, Mcp, Mcp.Types
         , McpABI.Types
-        , McpABI.Foreign
+        , McpABI.Transitions, McpABI.Foreign
 
 depends = base, prelude

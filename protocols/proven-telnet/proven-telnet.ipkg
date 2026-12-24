@@ -13,6 +13,6 @@ executable = "proven-telnet"
 
 modules = Telnet
         , TelnetABI.Types
-        , TelnetABI.Foreign
+        , TelnetABI.Transitions, TelnetABI.Foreign
         , Telnet.Types
         , Main

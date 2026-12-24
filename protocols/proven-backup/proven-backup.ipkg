@@ -13,6 +13,6 @@ executable = "proven-backup"
 
 modules = Backup
         , BackupABI.Types
-        , BackupABI.Foreign
+        , BackupABI.Transitions, BackupABI.Foreign
         , Backup.Types
         , Main

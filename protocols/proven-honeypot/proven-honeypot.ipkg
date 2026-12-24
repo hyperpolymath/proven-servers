@@ -13,6 +13,6 @@ executable = "proven-honeypot"
 
 modules = Honeypot
         , HoneypotABI.Types
-        , HoneypotABI.Foreign
+        , HoneypotABI.Transitions, HoneypotABI.Foreign
         , Honeypot.Types
         , Main

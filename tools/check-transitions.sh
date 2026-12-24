@@ -6,8 +6,8 @@
 #
 #   bash tools/check-transitions.sh [package directory...]
 #
-# Idris2 side: every `data R : S -> S -> Type` whose constructors name two states, with the numbers
-# of the states taken from the `...ToTag` encoder of S. Zig side: every exported
+# Idris2 side: every `data R : S -> T -> Type` whose constructors name two states (or a state and an
+# operation), with the numbers taken from the `...ToTag` encoders of S and T. Zig side: every exported
 # `..._transition(u8, u8) u8` question is compiled and asked about all 65,536 pairs of numbers.
 # Within a package, a model is paired with the question that gives the same answers; if none does,
 # with the nearest one, and every difference is printed.
@@ -72,20 +72,25 @@ for dir in "$@"; do
       split(line, w, /[ :>-]+/); encoders[w[2]] = encoders[w[2]] " " w[1]; next }
     line ~ /^data [A-Z][A-Za-z0-9_]* *: *[A-Z][A-Za-z0-9_]* *-> *[A-Z][A-Za-z0-9_]* *-> *Type *where *$/ {
       constructor(held); held = ""; split(line, w, /[ :>-]+/); rel = ""
-      if (w[3] == w[4]) { rel = w[2]; state[rel] = w[3] }; next }
+      rel = w[2]; state[rel] = w[3]; other[rel] = w[4]; next }
     rel != "" && line ~ /^[^ ]/ { constructor(held); held = ""; rel = ""; next }
     rel != "" && line ~ /^  [A-Z][A-Za-z0-9_]* *:/ { constructor(held); held = line; next }
     rel != "" && line ~ /[^ ]/ { held = held " " line }
+    # The encoder of type t that has a number for the k-th name of every pair of model r.
+    function encoder(t, r, k,  p, e, s, m, c, i, j, good) {
+      m = split(pairs[r], p, " "); c = split(encoders[t], e, " ")
+      for (i = 1; i <= c; i++) { good = 1
+        for (j = 1; j <= m; j++) { split(p[j], s, ">"); if (!((e[i], s[k]) in number)) good = 0 }
+        if (good) return e[i] }
+      return "" }
     END { constructor(held)
       for (r in state) { if (pairs[r] == "" && !(r in unread)) continue
-        m = split(pairs[r], p, " "); c = split(encoders[state[r]], e, " "); done = 0
-        for (i = 1; i <= c && !done; i++) { good = 1
-          for (j = 1; j <= m; j++) { split(p[j], s, ">"); if (!((e[i], s[1]) in number) || !((e[i], s[2]) in number)) good = 0 }
-          if (good) { done = 1; tag = e[i] } }
         if (r in unread) { print "UNREAD " pkg " " r; continue }
-        if (!done) { print "UNNUMBERED " pkg " " r; continue }
+        from = encoder(state[r], r, 1); to = encoder(other[r], r, 2)
+        if (from == "" || to == "") { if (state[r] == other[r]) print "UNNUMBERED " pkg " " r; continue }
         print "MODEL " pkg " " r
-        for (j = 1; j <= m; j++) { split(p[j], s, ">"); print "IDRIS " pkg " " r " " number[tag, s[1]] ">" number[tag, s[2]] " " s[1] "->" s[2] } } }' "${files[@]}" >> "$work/facts"
+        m = split(pairs[r], p, " ")
+        for (j = 1; j <= m; j++) { split(p[j], s, ">"); print "IDRIS " pkg " " r " " number[from, s[1]] ">" number[to, s[2]] " " s[1] "->" s[2] } } }' "${files[@]}" >> "$work/facts"
 done
 
 # --- Compare --------------------------------------------------------------------------------------
@@ -111,7 +116,7 @@ LC_ALL=C awk '
         for (x = 1; x <= k; x++) if (!((pkg, best, p[x]) in zig)) text = text "\n     only the model allows " idris[pkg, r[i], p[x]] " (" p[x] ")"
         z = split(zl[pkg, best], y, " "); for (x = 1; x <= z; x++) if (!((pkg, r[i], y[x]) in idris)) text = text "\n     only Zig allows " y[x]
         print "DIFFER " pkg ": " r[i] " and " best text } }
-    printf "%d models agree with the Zig code on all 65,536 pairs (%d changes allowed). %d differ. %d models have no Zig question, %d could not be read. %d Zig questions have no model.\n", same, total, differ, alone, skipped, count_asks - same - differ
+    printf "%d models agree with the Zig code on all 65,536 pairs (%d changes allowed). %d differ. %d models have no Zig question, %d are no plain tables (runs, trails). %d Zig questions have no model.\n", same, total, differ, alone, skipped, count_asks - same - differ
     for (pkg in asks) { a = split(asks[pkg], q, " "); for (j = 1; j <= a; j++) if (!((pkg, q[j]) in used)) print "NOTE " pkg " Zig question without a model: " q[j] }
-    if (skipped) print "Not read:" skip
+    if (skipped) print "NOTE no plain table:" skip
     exit (differ > 0 || same == 0) }' "$work/facts" | LC_ALL=C sort -s -k1,1

@@ -13,6 +13,6 @@ executable = "proven-ocsp"
 
 modules = OCSP
         , OCSPABI.Types
-        , OCSPABI.Foreign
+        , OCSPABI.Transitions, OCSPABI.Foreign
         , OCSP.Types
         , Main

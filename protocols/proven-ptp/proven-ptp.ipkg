@@ -13,5 +13,5 @@ executable = "proven-ptp"
 
 modules = PTP
         , PTPABI.Types
-        , PTPABI.Foreign
+        , PTPABI.Transitions, PTPABI.Foreign
         , PTP.Types

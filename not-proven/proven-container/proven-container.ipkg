@@ -14,5 +14,5 @@ executable = "proven-container"
 modules = Container
         , Container.Types
         , ContainerABI.Types
-        , ContainerABI.Foreign
+        , ContainerABI.Transitions, ContainerABI.Foreign
         , Main

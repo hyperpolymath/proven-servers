@@ -14,4 +14,4 @@ executable = "proven-diode"
 modules = Diode
         , Diode.Types
         , DiodeABI.Types
-        , DiodeABI.Foreign
+        , DiodeABI.Transitions, DiodeABI.Foreign
