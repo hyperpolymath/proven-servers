@@ -3,12 +3,14 @@
 --
 -- BGP Routing Table and Best Path Selection (RFC 4271 Section 9.1)
 --
--- Route selection uses SafeMath for all comparisons (no integer overflow).
+-- Route selection only compares values; it does no arithmetic on them.
 -- The Adj-RIB-In, Loc-RIB, and Adj-RIB-Out are implemented as pure
 -- functional data structures — no mutable state, no data races.
 
 module BGP.Route
 
+import Data.List
+import Data.Maybe
 import BGP.Message
 
 %default total
@@ -21,7 +23,7 @@ import BGP.Message
 public export
 record RouteEntry where
   constructor MkRouteEntry
-  prefix     : IPPrefix
+  routePrefix : IPPrefix
   attributes : PathAttributes
   peerAddr   : Bits32          -- IP address of the peer that advertised this
   peerAS     : Bits32          -- AS number of the advertising peer
@@ -140,10 +142,10 @@ removeRoutesFromPeer addr = filter (\r => r.peerAddr /= addr)
 ||| Remove routes matching a specific prefix from a specific peer.
 public export
 withdrawRoute : (peerAddr : Bits32) -> IPPrefix -> AdjRIBIn -> AdjRIBIn
-withdrawRoute addr prefix = filter (\r =>
+withdrawRoute addr pfx = filter (\r =>
   not (r.peerAddr == addr
-       && r.prefix.prefixLen == prefix.prefixLen
-       && r.prefix.prefix == prefix.prefix))
+       && r.routePrefix.prefixLen == pfx.prefixLen
+       && r.routePrefix.prefixAddr == pfx.prefixAddr))
 
 ||| Recalculate best paths for all prefixes in the RIB.
 ||| Groups routes by prefix, selects best for each, produces Loc-RIB.
@@ -151,15 +153,11 @@ public export
 recalculateBestPaths : (localAS : Bits32) -> AdjRIBIn -> LocRIB
 recalculateBestPaths localAS rib =
   let -- Group by prefix (simple: collect unique prefixes)
-      prefixes = nub (map (\r => (r.prefix.prefixLen, r.prefix.prefix)) rib)
+      prefixes = nub (map (\r => (r.routePrefix.prefixLen, r.routePrefix.prefixAddr)) rib)
       -- For each prefix, find candidates and select best
       bestRoutes = mapMaybe (\(plen, paddr) =>
-        let candidates = filter (\r => r.prefix.prefixLen == plen
-                                    && r.prefix.prefix == paddr) rib
+        let candidates = filter (\r => r.routePrefix.prefixLen == plen
+                                    && r.routePrefix.prefixAddr == paddr) rib
         in selectBestPath localAS candidates
         ) prefixes
   in map (\r => { isBestPath := True } r) bestRoutes
-  where
-    nub : List (Bits8, Bits32) -> List (Bits8, Bits32)
-    nub [] = []
-    nub (x :: xs) = x :: nub (filter (/= x) xs)

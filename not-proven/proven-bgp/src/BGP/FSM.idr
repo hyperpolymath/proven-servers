@@ -3,12 +3,13 @@
 --
 -- BGP Finite State Machine (RFC 4271 Section 8)
 --
--- The FSM has 6 states and ~28 events. Using Idris 2 dependent types,
--- we encode VALID transitions as the ONLY constructible values.
--- Invalid transitions (e.g., receiving UPDATE in Idle state) are
--- impossible to represent — they are rejected at compile time.
+-- The FSM has 6 states and 19 of the 28 events in the RFC. The transition
+-- function is total: every pair of state and event has a result. An event
+-- that does not fit the state (e.g., an UPDATE in Idle) can still be
+-- given; it is ignored in Idle and resets the session elsewhere.
 --
--- This means: a well-typed BGP session cannot enter an invalid state.
+-- BGPABI.Transitions lists the allowed moves between states and proves that
+-- this function makes no others.
 
 module BGP.FSM
 
@@ -213,7 +214,7 @@ transition Connect NotifMsgVerErr = MkTransition Idle
   [ ReleaseResources
   , StopConnectRetryTimer
   ]
--- Default: stay in Connect
+-- Default: back to Idle
 transition Connect _ = MkTransition Idle
   [ ReleaseResources
   , StopConnectRetryTimer
