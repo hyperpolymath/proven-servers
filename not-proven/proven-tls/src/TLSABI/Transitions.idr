@@ -76,6 +76,38 @@ data CanKeyUpdate : HandshakeState -> Type where
 -- Impossibility proofs
 ---------------------------------------------------------------------------
 
+||| The state that follows in the handshake order. Established follows itself
+||| (key update), and Closed has no successor.
+public export
+handshakeNext : HandshakeState -> HandshakeState
+handshakeNext ClientHello         = ServerHello
+handshakeNext ServerHello         = EncryptedExtensions
+handshakeNext EncryptedExtensions = Certificate
+handshakeNext Certificate         = CertificateVerify
+handshakeNext CertificateVerify   = Finished
+handshakeNext Finished            = Established
+handshakeNext Established         = Established
+handshakeNext Closed              = Closed
+
+||| No step skips ahead or goes back: a transition leads either to the next
+||| state in the handshake order or to Closed.
+public export
+handshakeInOrder : ValidHandshakeTransition s t -> Either (t = handshakeNext s) (t = Closed)
+handshakeInOrder SvrHelloReply    = Left Refl
+handshakeInOrder SendEncExt       = Left Refl
+handshakeInOrder SendCert         = Left Refl
+handshakeInOrder SendCertVerify   = Left Refl
+handshakeInOrder SendFinished     = Left Refl
+handshakeInOrder HandshakeDone    = Left Refl
+handshakeInOrder KeyUpdate        = Left Refl
+handshakeInOrder GracefulClose    = Right Refl
+handshakeInOrder AbortClientHello = Right Refl
+handshakeInOrder AbortServerHello = Right Refl
+handshakeInOrder AbortEncExt      = Right Refl
+handshakeInOrder AbortCert        = Right Refl
+handshakeInOrder AbortCertVerify  = Right Refl
+handshakeInOrder AbortFinished    = Right Refl
+
 ||| Cannot leave the Closed state — it is terminal.
 public export
 closedIsTerminal : ValidHandshakeTransition Closed s -> Void
