@@ -12,6 +12,9 @@ module Syslog.Priority
 
 import Syslog.Facility
 import Syslog.Severity
+import Data.List
+import Data.Nat
+import Data.String
 
 %default total
 
@@ -33,11 +36,6 @@ public export
 Eq Priority where
   a == b = a.facility == b.facility && a.severity == b.severity
 
-public export
-Show Priority where
-  show p = "<" ++ show (priorityValue p) ++ "> "
-           ++ show p.facility ++ "." ++ show p.severity
-
 -- ============================================================================
 -- Priority encoding
 -- ============================================================================
@@ -47,6 +45,11 @@ Show Priority where
 public export
 priorityValue : Priority -> Nat
 priorityValue p = facilityCode p.facility * 8 + severityCode p.severity
+
+public export
+Show Priority where
+  show p = "<" ++ show (priorityValue p) ++ "> "
+           ++ show p.facility ++ "." ++ show p.severity
 
 ||| The maximum valid priority value (facility=23 * 8 + severity=7 = 191).
 public export

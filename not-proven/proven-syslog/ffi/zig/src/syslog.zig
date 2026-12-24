@@ -13,7 +13,7 @@
 //   - Thread-safe via mutex on global state
 //
 // Tag values MUST match:
-//   - Idris2 ABI (src/abi/Types.idr)
+//   - Idris2 ABI (src/SyslogABI/Types.idr)
 //   - C header   (generated/abi/syslog.h)
 
 const std = @import("std");

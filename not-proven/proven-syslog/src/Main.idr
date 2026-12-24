@@ -19,6 +19,7 @@ import Syslog.Message
 import Syslog.Priority
 import Syslog.Transport
 import System
+import Data.List
 
 %default total
 
