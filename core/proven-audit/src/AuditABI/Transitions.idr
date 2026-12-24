@@ -135,3 +135,35 @@ validateAuditTransition Sealed    Idle      = Just ResetSealed
 validateAuditTransition Archived  Idle      = Just ResetArchived
 validateAuditTransition Failed    Idle      = Just ResetFailed
 validateAuditTransition _ _                 = Nothing
+
+---------------------------------------------------------------------------
+-- AuditTrailState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a AuditTrailState across the C interface.
+public export
+auditTrailStateToTag : AuditTrailState -> Bits8
+auditTrailStateToTag Idle = 0
+auditTrailStateToTag Recording = 1
+auditTrailStateToTag Sealed = 2
+auditTrailStateToTag Archived = 3
+auditTrailStateToTag Failed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToAuditTrailState : Bits8 -> Maybe AuditTrailState
+tagToAuditTrailState 0 = Just Idle
+tagToAuditTrailState 1 = Just Recording
+tagToAuditTrailState 2 = Just Sealed
+tagToAuditTrailState 3 = Just Archived
+tagToAuditTrailState 4 = Just Failed
+tagToAuditTrailState _ = Nothing
+
+||| Reading back an encoded AuditTrailState gives the one you started with.
+public export
+auditTrailStateRoundtrip : (x : AuditTrailState) -> tagToAuditTrailState (auditTrailStateToTag x) = Just x
+auditTrailStateRoundtrip Idle = Refl
+auditTrailStateRoundtrip Recording = Refl
+auditTrailStateRoundtrip Sealed = Refl
+auditTrailStateRoundtrip Archived = Refl
+auditTrailStateRoundtrip Failed = Refl

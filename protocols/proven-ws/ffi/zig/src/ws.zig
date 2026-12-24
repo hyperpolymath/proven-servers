@@ -277,6 +277,7 @@ pub export fn ws_ping_count(slot: c_int) callconv(.c) u32 {
 /// Check if a connection state transition is valid.
 pub export fn ws_can_transition(from: u8, to: u8) callconv(.c) u8 {
     if (from == 0 and to == 1) return 1; // Connecting -> Open
+    if (from == 0 and to == 3) return 1; // Connecting -> Closed (handshake failed)
     if (from == 1 and to == 2) return 1; // Open -> Closing
     if (from == 2 and to == 3) return 1; // Closing -> Closed
     if (from == 1 and to == 3) return 1; // Open -> Closed (abnormal)

@@ -16,3 +16,4 @@ modules = KMS
         , Main
         , KMSABI.Layout
         , KMSABI.Foreign
+        , KMSABI.Transitions

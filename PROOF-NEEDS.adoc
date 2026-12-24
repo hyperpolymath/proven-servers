@@ -13,11 +13,17 @@ September audit, with Idris2 0.7.0 (the version CI pins) and Zig 0.15.2.
 * All 119 package directories under `protocols/`, `core/`, `connectors/`, `src/abi/` and `not-proven/` build, and
   Idris2 lists no name without a definition in any of their modules. `tools/check-proofs.sh` repeats this.
 * All 26 generated Zig tables are byte for byte what their Idris2 encoders emit (`tools/gen-abi.sh`).
-* 2,981 numbers in 510 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
+* The compiled Zig code allows exactly the state changes that 57 models allow, asked about all 65,536 pairs of
+  numbers for each (`tools/check-transitions.sh`). 46 servers have such a table in Zig and no model yet: airgap,
+  apiserver, appserver, backup, bfd, caldav, carddav, coap, container, dds, deception, diode, doh, doq, dot,
+  graphdb, hardened, honeypot, irc, mcp, mdns, media, metrics, modbus, monitor, nesy, netconf, neurosym, nfs, nts,
+  ocsp, odns, opcua, ospf, ptp, rtsp, sandbox, sdn, semweb, siem, telnet, tftp, triplestore, virt, voip and wasm.
+* 3,024 numbers in 517 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
   132 encoders have no Zig enum to compare.
 * Every Zig test target outside `not-proven/` passes, after three packages were repaired.
 
-These say that the models are consistent and that the numbers match. They do not say that a server is secure, or that the Zig code
+These say that the models are consistent, and that numbers and allowed state changes match. They do not say that a
+server is secure, that a server asks its own table before it acts, or that the rest of the Zig code
 behaves like the models. The packages under `not-proven/` stay there for that reason: their Idris2 side is now
 checked like the rest, and their Zig side is unfinished.
 

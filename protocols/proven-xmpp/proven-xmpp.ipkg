@@ -14,4 +14,5 @@ executable = "proven-xmpp"
 modules = XMPP
         , XMPPABI.Types
         , XMPPABI.Foreign
+        , XMPPABI.Transitions
         , XMPP.Types

@@ -14,4 +14,5 @@ executable = "proven-authserver"
 modules = Authserver
         , AuthserverABI.Types
         , AuthserverABI.Foreign
+        , AuthserverABI.Transitions
         , Authserver.Types

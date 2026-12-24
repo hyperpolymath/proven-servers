@@ -7,6 +7,7 @@
 #   - every Idris2 package builds and proves every claim it states
 #   - the generated Zig tables are exactly what the Idris2 encoders emit
 #   - the hand-written Zig enums carry the same numbers as the Idris2 encoders
+#   - the compiled Zig code allows exactly the state changes that the models allow
 #   - every Zig test target passes
 
 set -euo pipefail
@@ -45,6 +46,9 @@ echo "${#generated[@]} generated files match their encoders."
 
 echo "==> Hand-written Zig numbers against the Idris2 encoders"
 bash tools/check-abi-tags.sh
+
+echo "==> Compiled Zig against the state changes of the models"
+bash tools/check-transitions.sh | grep -v "^NOTE"
 
 echo "==> Zig: every test target"
 zig_test() {

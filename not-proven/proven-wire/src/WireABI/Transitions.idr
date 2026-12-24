@@ -137,3 +137,35 @@ validateCodecTransitionComplete FailEncode    = Refl
 validateCodecTransitionComplete FailDecode    = Refl
 validateCodecTransitionComplete ResetFailed   = Refl
 validateCodecTransitionComplete ResetComplete = Refl
+
+---------------------------------------------------------------------------
+-- CodecState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a CodecState across the C interface.
+public export
+codecStateToTag : CodecState -> Bits8
+codecStateToTag Idle = 0
+codecStateToTag Encoding = 1
+codecStateToTag Decoding = 2
+codecStateToTag Complete = 3
+codecStateToTag Failed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToCodecState : Bits8 -> Maybe CodecState
+tagToCodecState 0 = Just Idle
+tagToCodecState 1 = Just Encoding
+tagToCodecState 2 = Just Decoding
+tagToCodecState 3 = Just Complete
+tagToCodecState 4 = Just Failed
+tagToCodecState _ = Nothing
+
+||| Reading back an encoded CodecState gives the one you started with.
+public export
+codecStateRoundtrip : (x : CodecState) -> tagToCodecState (codecStateToTag x) = Just x
+codecStateRoundtrip Idle = Refl
+codecStateRoundtrip Encoding = Refl
+codecStateRoundtrip Decoding = Refl
+codecStateRoundtrip Complete = Refl
+codecStateRoundtrip Failed = Refl
