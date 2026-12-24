@@ -3,9 +3,8 @@
 --
 -- HTTP Response Construction and Serialisation (RFC 7230 Section 3.1.2)
 --
--- Responses are built as validated records and serialised to wire format.
--- The serialiser is total: every valid response produces a well-formed
--- byte stream. No status code or header combination can cause a crash.
+-- Responses are built as records and serialised to wire format.
+-- The serialiser is total: every response produces a string.
 
 module HTTP.Response
 

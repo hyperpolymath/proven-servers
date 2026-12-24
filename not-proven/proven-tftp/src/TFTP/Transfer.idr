@@ -119,6 +119,42 @@ transferTransition Writing _              = MkTransferTransition Writing False
 transferTransition InError  _ = MkTransferTransition InError False
 transferTransition Complete _ = MkTransferTransition Complete False
 
+||| A transition flagged as not valid leaves the state as it was.
+public export
+invalidKeepsState : (s : TransferState) -> (e : TransferEvent)
+                 -> (transferTransition s e).valid = False
+                 -> (transferTransition s e).newState = s
+invalidKeepsState Idle     StartRead            Refl impossible
+invalidKeepsState Idle     StartWrite           Refl impossible
+invalidKeepsState Idle     (DataReceived True)  _ = Refl
+invalidKeepsState Idle     (DataReceived False) _ = Refl
+invalidKeepsState Idle     AckReceived          _ = Refl
+invalidKeepsState Idle     ErrorOccurred        _ = Refl
+invalidKeepsState Idle     RetryExhausted       _ = Refl
+invalidKeepsState Reading  StartRead            _ = Refl
+invalidKeepsState Reading  StartWrite           _ = Refl
+invalidKeepsState Reading  (DataReceived True)  Refl impossible
+invalidKeepsState Reading  (DataReceived False) Refl impossible
+invalidKeepsState Reading  AckReceived          _ = Refl
+invalidKeepsState Reading  ErrorOccurred        Refl impossible
+invalidKeepsState Reading  RetryExhausted       Refl impossible
+invalidKeepsState Writing  StartRead            _ = Refl
+invalidKeepsState Writing  StartWrite           _ = Refl
+invalidKeepsState Writing  (DataReceived True)  Refl impossible
+invalidKeepsState Writing  (DataReceived False) _ = Refl
+invalidKeepsState Writing  AckReceived          Refl impossible
+invalidKeepsState Writing  ErrorOccurred        Refl impossible
+invalidKeepsState Writing  RetryExhausted       Refl impossible
+invalidKeepsState InError  _                    _ = Refl
+invalidKeepsState Complete _                    _ = Refl
+
+||| InError and Complete are terminal: no event is valid there.
+public export
+terminalAcceptsNothing : (e : TransferEvent)
+                      -> ( (transferTransition InError e).valid = False
+                         , (transferTransition Complete e).valid = False )
+terminalAcceptsNothing _ = (Refl, Refl)
+
 -- ============================================================================
 -- Transfer session record
 -- ============================================================================

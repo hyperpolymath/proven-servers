@@ -5,8 +5,9 @@
 --
 -- An RFC 5424 syslog message consists of: HEADER (PRI VERSION TIMESTAMP
 -- HOSTNAME APP-NAME PROCID MSGID) STRUCTURED-DATA MSG. This module
--- provides a validated message record where all fields conform to the
--- RFC constraints — invalid messages are rejected at construction time.
+-- provides a message record and helpers to build and format it. Building a
+-- message does not check it: validateMessage is a separate step, and it
+-- checks the length of the hostname, app-name, procid and msgid only.
 
 module Syslog.Message
 
@@ -169,7 +170,8 @@ Show MessageError where
   show (SDIdTooLong s)         = "SD-ID too long: " ++ s
   show (SDParamNameTooLong n)  = "SD-PARAM-NAME too long: " ++ n
 
-||| Validate a syslog message against RFC 5424 field length constraints.
+||| Check the hostname, app-name, procid and msgid of a syslog message against
+||| the RFC 5424 length limits. Structured data is not checked.
 ||| Returns Right () if valid, or Left with the first error found.
 public export
 validateMessage : SyslogMessage -> Either MessageError ()

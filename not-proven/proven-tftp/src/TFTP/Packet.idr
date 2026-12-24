@@ -6,8 +6,9 @@
 -- TFTP packets come in 5 flavours: RRQ, WRQ, DATA, ACK, and ERROR.
 -- Each is a variant of the TFTPPacket sum type carrying only the fields
 -- relevant to that packet type. Block numbers are Bits16 (0-65535),
--- DATA payloads are capped at 512 bytes per block, and request packets
--- carry a filename and transfer mode string.
+-- mkDataPacket caps DATA payloads at 512 bytes per block (the DataPacket
+-- constructor itself does not), and request packets carry a filename and
+-- a transfer mode.
 
 module TFTP.Packet
 
@@ -74,6 +75,15 @@ mkDataPacket blk dat =
   if length dat > 512
     then Nothing  -- Payload too large for a single block
     else Just (DataPacket blk dat)
+
+||| A packet made by mkDataPacket is a DATA packet with the given block number
+||| and payload, and the payload is not longer than 512 bytes.
+public export
+mkDataPacketBounded : (blk : Bits16) -> (dat : List Bits8) -> mkDataPacket blk dat = Just pkt
+                   -> (pkt = DataPacket blk dat, (length dat > 512) = False)
+mkDataPacketBounded blk dat prf with (length dat > 512)
+  mkDataPacketBounded blk dat Refl | True impossible
+  mkDataPacketBounded blk dat Refl | False = (Refl, Refl)
 
 ||| Create an acknowledgement packet.
 public export

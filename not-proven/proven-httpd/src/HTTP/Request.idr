@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 --
--- HTTP Request Parsing (RFC 7230 Section 3)
+-- HTTP Requests (RFC 7230 Section 3)
 --
--- Requests are parsed into a validated record type. Malformed input
--- produces a typed ParseError value rather than crashing. All string
--- splitting and header parsing is bounds-checked.
+-- The request record, header lookup, helpers to build and serialise a
+-- request, and the errors a request parser can report. The parser itself
+-- is not in this module.
 
 module HTTP.Request
 
@@ -42,8 +42,7 @@ Eq Header where
 -- ============================================================================
 
 ||| A fully parsed HTTP request.
-||| All fields are validated during construction; no field can contain
-||| data that would cause a crash during processing.
+||| The fields hold what they are given; building a request checks nothing.
 public export
 record Request where
   constructor MkRequest
@@ -68,7 +67,7 @@ Show Request where
 -- ============================================================================
 
 ||| Errors that can occur when parsing an HTTP request.
-||| These are data values, not exceptions -- the parser never crashes.
+||| These are data values, not exceptions.
 public export
 data RequestParseError : Type where
   ||| The request line is empty or missing.

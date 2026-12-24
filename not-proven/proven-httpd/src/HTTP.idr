@@ -6,8 +6,8 @@
 -- Architecture:
 --   - Method: 9 HTTP methods as a closed sum type (no unknown method crashes)
 --   - Status: 29 status codes with category classification
---   - Request: Validated request parsing with typed errors
---   - Response: Safe response construction and serialisation
+--   - Request: Request record, header lookup and typed parse errors
+--   - Response: Response construction and serialisation
 --   - Router: Pattern-based route matching with captured parameters
 --
 -- This module defines core HTTP constants and re-exports all submodules.
