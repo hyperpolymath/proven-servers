@@ -4,7 +4,7 @@
 #
 # Build every Idris2 package, then ask Idris2 for names that have no proof.
 #
-#   bash tools/check-proofs.sh                  # protocols core connectors src/abi
+#   bash tools/check-proofs.sh                  # protocols core connectors src/abi not-proven
 #   bash tools/check-proofs.sh protocols/proven-vpn
 #
 # The exit code of `idris2 --build` is not enough. It is 0 for a signature with no definition and
@@ -16,7 +16,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
 command -v idris2 >/dev/null || { echo "check-proofs: idris2 is required" >&2; exit 127; }
-[ $# -gt 0 ] || set -- protocols core connectors src/abi
+[ $# -gt 0 ] || set -- protocols core connectors src/abi not-proven
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 export ROOT work
 

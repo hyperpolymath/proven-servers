@@ -256,3 +256,64 @@ validateConnTrackTransitionComplete : ValidConnTrackTransition from to -> isJust
 validateConnTrackTransitionComplete BeginTracking = Refl
 validateConnTrackTransitionComplete CompleteTrack = Refl
 validateConnTrackTransitionComplete ExpireConn    = Refl
+
+-- ============================================================================
+-- PacketState (5 constructors, tags 0-4)
+-- ============================================================================
+
+||| The number that stands for a PacketState across the C interface.
+public export
+packetStateToTag : PacketState -> Bits8
+packetStateToTag Arrived = 0
+packetStateToTag Classified = 1
+packetStateToTag ChainTraversal = 2
+packetStateToTag Decided = 3
+packetStateToTag Committed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToPacketState : Bits8 -> Maybe PacketState
+tagToPacketState 0 = Just Arrived
+tagToPacketState 1 = Just Classified
+tagToPacketState 2 = Just ChainTraversal
+tagToPacketState 3 = Just Decided
+tagToPacketState 4 = Just Committed
+tagToPacketState _ = Nothing
+
+||| Reading back an encoded PacketState gives the one you started with.
+public export
+packetStateRoundtrip : (x : PacketState) -> tagToPacketState (packetStateToTag x) = Just x
+packetStateRoundtrip Arrived = Refl
+packetStateRoundtrip Classified = Refl
+packetStateRoundtrip ChainTraversal = Refl
+packetStateRoundtrip Decided = Refl
+packetStateRoundtrip Committed = Refl
+
+-- ============================================================================
+-- ConnTrackState (4 constructors, tags 0-3)
+-- ============================================================================
+
+||| The number that stands for a ConnTrackState across the C interface.
+public export
+connTrackStateToTag : ConnTrackState -> Bits8
+connTrackStateToTag Untracked = 0
+connTrackStateToTag Tracking = 1
+connTrackStateToTag Tracked = 2
+connTrackStateToTag Expired = 3
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToConnTrackState : Bits8 -> Maybe ConnTrackState
+tagToConnTrackState 0 = Just Untracked
+tagToConnTrackState 1 = Just Tracking
+tagToConnTrackState 2 = Just Tracked
+tagToConnTrackState 3 = Just Expired
+tagToConnTrackState _ = Nothing
+
+||| Reading back an encoded ConnTrackState gives the one you started with.
+public export
+connTrackStateRoundtrip : (x : ConnTrackState) -> tagToConnTrackState (connTrackStateToTag x) = Just x
+connTrackStateRoundtrip Untracked = Refl
+connTrackStateRoundtrip Tracking = Refl
+connTrackStateRoundtrip Tracked = Refl
+connTrackStateRoundtrip Expired = Refl

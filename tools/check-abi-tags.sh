@@ -14,7 +14,7 @@
 # more strictly by tools/gen-abi.sh.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-[ $# -gt 0 ] || set -- protocols/*/ core/*/ connectors/*/
+[ $# -gt 0 ] || set -- protocols/*/ core/*/ connectors/*/ not-proven/*/
 report="$(for dir in "$@"; do
   dir="${dir%/}"
   mapfile -t files < <(find "$dir" \( -path '*/build/*' -o -path '*/.zig-cache/*' \) -prune -o \( -name '*.idr' -o -path '*/ffi/zig/src/*.zig' \) -type f -print | LC_ALL=C sort)

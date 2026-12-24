@@ -17,6 +17,7 @@
 
 module DHCPABI.Layout
 
+import DHCP.Relay
 import DHCP.Types
 
 %default total
@@ -265,3 +266,27 @@ leaseStateRoundtrip Bound      = Refl
 leaseStateRoundtrip Renewing   = Refl
 leaseStateRoundtrip Rebinding  = Refl
 leaseStateRoundtrip Expired    = Refl
+
+---------------------------------------------------------------------------
+-- RelaySubOption (2 constructors, tags 0-1)
+---------------------------------------------------------------------------
+
+||| The number that stands for a RelaySubOption across the C interface. The number on
+||| the wire is another one.
+public export
+relaySubOptionToTag : RelaySubOption -> Bits8
+relaySubOptionToTag CircuitID = 0
+relaySubOptionToTag RemoteID = 1
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToRelaySubOption : Bits8 -> Maybe RelaySubOption
+tagToRelaySubOption 0 = Just CircuitID
+tagToRelaySubOption 1 = Just RemoteID
+tagToRelaySubOption _ = Nothing
+
+||| Reading back an encoded RelaySubOption gives the one you started with.
+public export
+relaySubOptionTagRoundtrip : (x : RelaySubOption) -> tagToRelaySubOption (relaySubOptionToTag x) = Just x
+relaySubOptionTagRoundtrip CircuitID = Refl
+relaySubOptionTagRoundtrip RemoteID = Refl

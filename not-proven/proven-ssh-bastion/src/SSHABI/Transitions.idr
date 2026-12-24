@@ -310,3 +310,38 @@ activeNeedsKexAndAuth : (t : AuditTrail Connected Active)
                      -> (Visits KeyExchanged t, Visits Authenticated t)
 activeNeedsKexAndAuth (Step (KexDone _) rest)        = (Later Now, Later (activeNeedsAuth rest))
 activeNeedsKexAndAuth (Step (AbortConnected _) rest) = void (closedStaysClosed rest)
+
+-- ============================================================================
+-- BastionState (6 constructors, tags 0-5)
+-- ============================================================================
+
+||| The number that stands for a BastionState across the C interface.
+public export
+bastionStateToTag : BastionState -> Bits8
+bastionStateToTag Connected = 0
+bastionStateToTag KeyExchanged = 1
+bastionStateToTag Authenticated = 2
+bastionStateToTag ChannelOpen = 3
+bastionStateToTag Active = 4
+bastionStateToTag Closed = 5
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToBastionState : Bits8 -> Maybe BastionState
+tagToBastionState 0 = Just Connected
+tagToBastionState 1 = Just KeyExchanged
+tagToBastionState 2 = Just Authenticated
+tagToBastionState 3 = Just ChannelOpen
+tagToBastionState 4 = Just Active
+tagToBastionState 5 = Just Closed
+tagToBastionState _ = Nothing
+
+||| Reading back an encoded BastionState gives the one you started with.
+public export
+bastionStateRoundtrip : (x : BastionState) -> tagToBastionState (bastionStateToTag x) = Just x
+bastionStateRoundtrip Connected = Refl
+bastionStateRoundtrip KeyExchanged = Refl
+bastionStateRoundtrip Authenticated = Refl
+bastionStateRoundtrip ChannelOpen = Refl
+bastionStateRoundtrip Active = Refl
+bastionStateRoundtrip Closed = Refl

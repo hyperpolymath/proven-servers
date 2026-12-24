@@ -4,7 +4,7 @@
 #
 # Package build/test sweep. Despite the historical filename, this is not a full
 # network-service E2E test or cross-language conformance suite. It checks that:
-#   - every Idris2 package outside not-proven/ builds and proves every claim it states
+#   - every Idris2 package builds and proves every claim it states
 #   - the generated Zig tables are exactly what the Idris2 encoders emit
 #   - the hand-written Zig enums carry the same numbers as the Idris2 encoders
 #   - every Zig test target passes
@@ -30,7 +30,7 @@ echo "==> The proof and tag checks can fail"
 bash tests/test-check-tools.sh
 
 echo "==> Idris2: every package, every claim"
-bash tools/check-proofs.sh protocols core connectors src/abi
+bash tools/check-proofs.sh
 
 echo "==> Generated Zig tables against the Idris2 encoders"
 mapfile -t generated < <(git ls-files 'protocols/*_abi_gen.zig' 'protocols/proven-epistemic/generated/abi/*.h' 'protocols/proven-radius/generated/abi/*.h')

@@ -258,3 +258,38 @@ validateLeaseTransitionComplete ExpireLease    = Refl
 validateLeaseTransitionComplete ReclaimAddress = Refl
 validateLeaseTransitionComplete ReleaseLease   = Refl
 validateLeaseTransitionComplete DeclineOffer   = Refl
+
+-- ============================================================================
+-- DhcpState (6 constructors, tags 0-5)
+-- ============================================================================
+
+||| The number that stands for a DhcpState across the C interface.
+public export
+dhcpStateToTag : DhcpState -> Bits8
+dhcpStateToTag Idle = 0
+dhcpStateToTag DiscoverReceived = 1
+dhcpStateToTag OfferSent = 2
+dhcpStateToTag RequestReceived = 3
+dhcpStateToTag AckSent = 4
+dhcpStateToTag NakSent = 5
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToDhcpState : Bits8 -> Maybe DhcpState
+tagToDhcpState 0 = Just Idle
+tagToDhcpState 1 = Just DiscoverReceived
+tagToDhcpState 2 = Just OfferSent
+tagToDhcpState 3 = Just RequestReceived
+tagToDhcpState 4 = Just AckSent
+tagToDhcpState 5 = Just NakSent
+tagToDhcpState _ = Nothing
+
+||| Reading back an encoded DhcpState gives the one you started with.
+public export
+dhcpStateRoundtrip : (x : DhcpState) -> tagToDhcpState (dhcpStateToTag x) = Just x
+dhcpStateRoundtrip Idle = Refl
+dhcpStateRoundtrip DiscoverReceived = Refl
+dhcpStateRoundtrip OfferSent = Refl
+dhcpStateRoundtrip RequestReceived = Refl
+dhcpStateRoundtrip AckSent = Refl
+dhcpStateRoundtrip NakSent = Refl

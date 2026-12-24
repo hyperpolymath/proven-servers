@@ -81,7 +81,7 @@ proven-servers/
 ├── core/                  # Shared model/FFI packages
 ├── connectors/            # Connector and integration packages
 ├── bindings/              # 20 language-named source directories
-├── not-proven/            # Explicitly non-proven examples/prototypes
+├── not-proven/            # Prototypes: Idris2 models checked, Zig side unfinished
 ├── tests/                 # Sample runtime and source-pattern checks
 ├── audits/                # Dated historical audit records
 ├── generated/             # ABI/header artefacts; generation status varies

@@ -10,15 +10,16 @@
 On 24 December 2026 every maintained Idris2 package was built and checked for the first time since the
 September audit, with Idris2 0.7.0 (the version CI pins) and Zig 0.15.2.
 
-* All 100 package directories under `protocols/`, `core/`, `connectors/` and `src/abi/` build, and
+* All 119 package directories under `protocols/`, `core/`, `connectors/`, `src/abi/` and `not-proven/` build, and
   Idris2 lists no name without a definition in any of their modules. `tools/check-proofs.sh` repeats this.
 * All 26 generated Zig tables are byte for byte what their Idris2 encoders emit (`tools/gen-abi.sh`).
-* 2,363 numbers in 417 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
-  114 encoders have no Zig enum to compare.
+* 2,981 numbers in 510 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
+  132 encoders have no Zig enum to compare.
 * Every Zig test target outside `not-proven/` passes, after three packages were repaired.
 
 These say that the models are consistent and that the numbers match. They do not say that the Zig code
-behaves like the models. The packages under `not-proven/` are not included.
+behaves like the models. The packages under `not-proven/` stay there for that reason: their Idris2 side is now
+checked like the rest, and their Zig side is unfinished.
 
 The `audits/` directory contains older, date-stamped reports. Treat them as
 historical evidence for the revisions they examined, not as verification of the
@@ -86,7 +87,7 @@ cryptographic backend, or server.
 |Question |Current status |Next evidence
 
 |Do all Idris2 packages build on this revision?
-|Yes, outside `not-proven/`, with every stated claim proved (24 December 2026).
+|Yes, all 119, with every stated claim proved (24 December 2026).
 |CI repeats it on every pull request through `tests/e2e.sh`.
 
 |Do all Zig FFI packages build and pass tests on this revision?
