@@ -37,7 +37,7 @@ recordTypeToTag EndOfMessage      = 0
 recordTypeToTag NextProtocol      = 1
 recordTypeToTag Error             = 2
 recordTypeToTag Warning           = 3
-recordTypeToTag AEADAlgorithm     = 4
+recordTypeToTag AEADNegotiation   = 4
 recordTypeToTag Cookie            = 5
 recordTypeToTag CookiePlaceholder = 6
 recordTypeToTag NTSKEServer       = 7
@@ -49,7 +49,7 @@ tagToRecordType 0 = Just EndOfMessage
 tagToRecordType 1 = Just NextProtocol
 tagToRecordType 2 = Just Error
 tagToRecordType 3 = Just Warning
-tagToRecordType 4 = Just AEADAlgorithm
+tagToRecordType 4 = Just AEADNegotiation
 tagToRecordType 5 = Just Cookie
 tagToRecordType 6 = Just CookiePlaceholder
 tagToRecordType 7 = Just NTSKEServer
@@ -62,7 +62,7 @@ recordTypeRoundtrip EndOfMessage      = Refl
 recordTypeRoundtrip NextProtocol      = Refl
 recordTypeRoundtrip Error             = Refl
 recordTypeRoundtrip Warning           = Refl
-recordTypeRoundtrip AEADAlgorithm     = Refl
+recordTypeRoundtrip AEADNegotiation   = Refl
 recordTypeRoundtrip Cookie            = Refl
 recordTypeRoundtrip CookiePlaceholder = Refl
 recordTypeRoundtrip NTSKEServer       = Refl
@@ -104,20 +104,20 @@ aeadAlgorithmSize : Nat
 aeadAlgorithmSize = 1
 
 public export
-aeadAlgorithmToTag : NTS.Types.AEADAlgorithm -> Bits8
+aeadAlgorithmToTag : AEADAlgorithm -> Bits8
 aeadAlgorithmToTag AEAD_AES_128_GCM      = 0
 aeadAlgorithmToTag AEAD_AES_256_GCM      = 1
 aeadAlgorithmToTag AEAD_AES_SIV_CMAC_256 = 2
 
 public export
-tagToAEADAlgorithm : Bits8 -> Maybe NTS.Types.AEADAlgorithm
+tagToAEADAlgorithm : Bits8 -> Maybe AEADAlgorithm
 tagToAEADAlgorithm 0 = Just AEAD_AES_128_GCM
 tagToAEADAlgorithm 1 = Just AEAD_AES_256_GCM
 tagToAEADAlgorithm 2 = Just AEAD_AES_SIV_CMAC_256
 tagToAEADAlgorithm _ = Nothing
 
 public export
-aeadAlgorithmRoundtrip : (a : NTS.Types.AEADAlgorithm) -> tagToAEADAlgorithm (aeadAlgorithmToTag a) = Just a
+aeadAlgorithmRoundtrip : (a : AEADAlgorithm) -> tagToAEADAlgorithm (aeadAlgorithmToTag a) = Just a
 aeadAlgorithmRoundtrip AEAD_AES_128_GCM      = Refl
 aeadAlgorithmRoundtrip AEAD_AES_256_GCM      = Refl
 aeadAlgorithmRoundtrip AEAD_AES_SIV_CMAC_256 = Refl

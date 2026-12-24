@@ -15,7 +15,7 @@ data RecordType : Type where
   NextProtocol      : RecordType
   Error             : RecordType
   Warning           : RecordType
-  AEADAlgorithm     : RecordType
+  AEADNegotiation   : RecordType
   Cookie            : RecordType
   CookiePlaceholder : RecordType
   NTSKEServer       : RecordType
@@ -27,7 +27,7 @@ Show RecordType where
   show NextProtocol      = "NextProtocol"
   show Error             = "Error"
   show Warning           = "Warning"
-  show AEADAlgorithm     = "AEADAlgorithm"
+  show AEADNegotiation   = "AEADAlgorithm"
   show Cookie            = "Cookie"
   show CookiePlaceholder = "CookiePlaceholder"
   show NTSKEServer       = "NTSKEServer"

@@ -12,7 +12,7 @@ import NTS
 ||| All NTS-KE record type constructors for demonstration.
 allRecordTypes : List RecordType
 allRecordTypes =
-  [ EndOfMessage, NextProtocol, Error, Warning, AEADAlgorithm
+  [ EndOfMessage, NextProtocol, Error, Warning, AEADNegotiation
   , Cookie, CookiePlaceholder, NTSKEServer, NTSKEPort ]
 
 ||| All NTS-KE error code constructors for demonstration.
