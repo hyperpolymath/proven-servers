@@ -215,7 +215,7 @@ public export
 data ResponseAction : Type where
   Alert : ResponseAction
   Redirect : ResponseAction
-  Delay : ResponseAction
+  DelayResponse : ResponseAction
   Fingerprint : ResponseAction
   Isolate : ResponseAction
 
@@ -224,7 +224,7 @@ public export
 response_actionToTag : ResponseAction -> Bits8
 response_actionToTag Alert = 0
 response_actionToTag Redirect = 1
-response_actionToTag Delay = 2
+response_actionToTag DelayResponse = 2
 response_actionToTag Fingerprint = 3
 response_actionToTag Isolate = 4
 
@@ -233,7 +233,7 @@ public export
 tagToResponseAction : Bits8 -> Maybe ResponseAction
 tagToResponseAction 0 = Just Alert
 tagToResponseAction 1 = Just Redirect
-tagToResponseAction 2 = Just Delay
+tagToResponseAction 2 = Just DelayResponse
 tagToResponseAction 3 = Just Fingerprint
 tagToResponseAction 4 = Just Isolate
 tagToResponseAction _ = Nothing
@@ -243,7 +243,7 @@ public export
 response_actionRoundtrip : (x : ResponseAction) -> tagToResponseAction (response_actionToTag x) = Just x
 response_actionRoundtrip Alert = Refl
 response_actionRoundtrip Redirect = Refl
-response_actionRoundtrip Delay = Refl
+response_actionRoundtrip DelayResponse = Refl
 response_actionRoundtrip Fingerprint = Refl
 response_actionRoundtrip Isolate = Refl
 

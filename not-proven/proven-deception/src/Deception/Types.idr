@@ -126,7 +126,7 @@ data ResponseAction : Type where
   ||| Redirect the attacker to a deeper honeypot.
   Redirect    : ResponseAction
   ||| Introduce latency to slow the attacker.
-  Delay       : ResponseAction
+  DelayResponse : ResponseAction
   ||| Capture attacker fingerprint (tools, techniques, origin).
   Fingerprint : ResponseAction
   ||| Isolate the attacker's source from production networks.
@@ -136,6 +136,6 @@ export
 Show ResponseAction where
   show Alert       = "Alert"
   show Redirect    = "Redirect"
-  show Delay       = "Delay"
+  show DelayResponse = "Delay"
   show Fingerprint = "Fingerprint"
   show Isolate     = "Isolate"

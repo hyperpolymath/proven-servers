@@ -56,6 +56,6 @@ main = do
   putStrLn "\n--- ResponseAction ---"
   putStrLn $ "  " ++ show Alert
   putStrLn $ "  " ++ show Redirect
-  putStrLn $ "  " ++ show Delay
+  putStrLn $ "  " ++ show DelayResponse
   putStrLn $ "  " ++ show Fingerprint
   putStrLn $ "  " ++ show Isolate

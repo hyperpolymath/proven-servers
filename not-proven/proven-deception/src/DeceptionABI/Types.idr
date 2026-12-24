@@ -148,7 +148,7 @@ public export
 responseActionToTag : ResponseAction -> Bits8
 responseActionToTag Alert       = 0
 responseActionToTag Redirect    = 1
-responseActionToTag Delay       = 2
+responseActionToTag DelayResponse = 2
 responseActionToTag Fingerprint = 3
 responseActionToTag Isolate     = 4
 
@@ -156,7 +156,7 @@ public export
 tagToResponseAction : Bits8 -> Maybe ResponseAction
 tagToResponseAction 0 = Just Alert
 tagToResponseAction 1 = Just Redirect
-tagToResponseAction 2 = Just Delay
+tagToResponseAction 2 = Just DelayResponse
 tagToResponseAction 3 = Just Fingerprint
 tagToResponseAction 4 = Just Isolate
 tagToResponseAction _ = Nothing
@@ -165,7 +165,7 @@ public export
 responseActionRoundtrip : (r : ResponseAction) -> tagToResponseAction (responseActionToTag r) = Just r
 responseActionRoundtrip Alert       = Refl
 responseActionRoundtrip Redirect    = Refl
-responseActionRoundtrip Delay       = Refl
+responseActionRoundtrip DelayResponse = Refl
 responseActionRoundtrip Fingerprint = Refl
 responseActionRoundtrip Isolate     = Refl
 
