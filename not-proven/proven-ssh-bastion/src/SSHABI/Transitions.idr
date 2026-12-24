@@ -8,15 +8,16 @@
 --   Connected -> KeyExchanged -> Authenticated -> ChannelOpen -> Active -> Closed
 --
 -- Bastion-specific invariants:
---   - Every transition is audit-logged (the GADT carries audit evidence)
+--   - Every transition carries an audit record (a timestamp and a text).
+--     The record is a value supplied by the caller; that it was written to
+--     a log is not proved here.
 --   - Session recording capability is tracked at the type level
 --   - Closed is terminal — no transition is possible
 --   - Cannot skip states (no Connected -> Authenticated shortcut)
---   - Re-keying: Active -> KeyExchanged -> Active
+--   - Re-keying stays in Active; it does not return to KeyExchanged
 --
--- The key security property: a bastion session that reaches Active state
--- has provably passed through key exchange AND authentication.  No bypass
--- is representable in this type.
+-- The main property, activeNeedsKexAndAuth: every audit trail that leads
+-- from Connected to Active passes through KeyExchanged and Authenticated.
 
 module SSHABI.Transitions
 
@@ -70,9 +71,10 @@ Show BastionState where
 -- Audit Evidence
 ---------------------------------------------------------------------------
 
-||| Evidence that a transition has been audit-logged.
-||| Every bastion transition MUST carry audit evidence — this is enforced
-||| at the type level by requiring AuditEvidence in each GADT constructor.
+||| The audit record attached to a transition.
+||| Each constructor of ValidBastionTransition takes one, so a transition
+||| cannot be written down without it. Anyone can build such a record, so it
+||| does not show that anything was logged.
 public export
 data AuditEvidence : Type where
   ||| Audit record with timestamp (seconds since epoch) and description.
@@ -106,8 +108,7 @@ Eq RecordingState where
 ---------------------------------------------------------------------------
 
 ||| Proof witness that a bastion session state transition is valid.
-||| Every constructor requires AuditEvidence, enforcing the invariant
-||| that all transitions are logged.
+||| Every constructor takes an AuditEvidence record.
 public export
 data ValidBastionTransition : BastionState -> BastionState -> Type where
   ||| Connected -> KeyExchanged (key exchange complete, NEWKEYS sent).
@@ -163,8 +164,7 @@ data ValidBastionTransition : BastionState -> BastionState -> Type where
 ---------------------------------------------------------------------------
 
 ||| Proof that a session can transfer application data.
-||| Only Active sessions can send/receive data — this is the bastion's
-||| core security guarantee.
+||| Only Active sessions can send/receive data.
 public export
 data CanTransferData : BastionState -> Type where
   ActiveCanTransfer : CanTransferData Active
@@ -185,15 +185,12 @@ data CanRekey : BastionState -> Type where
 ---------------------------------------------------------------------------
 
 ||| Cannot leave the Closed state — it is terminal.
-||| This is the fundamental bastion safety property: once a session is
-||| terminated, it cannot be resurrected.
 public export
 closedIsTerminal : ValidBastionTransition Closed s -> Void
 closedIsTerminal _ impossible
 
 ||| Cannot skip from Connected directly to Authenticated.
-||| Authentication MUST be preceded by key exchange.  This prevents
-||| any attack that attempts to bypass encryption setup.
+||| Authentication must be preceded by key exchange.
 public export
 cannotSkipKeyExchange : ValidBastionTransition Connected Authenticated -> Void
 cannotSkipKeyExchange _ impossible
@@ -205,18 +202,17 @@ public export
 cannotSkipToActive : ValidBastionTransition Connected Active -> Void
 cannotSkipToActive _ impossible
 
-||| Cannot transfer data before authentication.
-||| This proves that unauthenticated sessions cannot send application data.
+||| Cannot transfer data from Connected, before key exchange.
 public export
 cannotTransferBeforeAuth : CanTransferData Connected -> Void
 cannotTransferBeforeAuth _ impossible
 
-||| Cannot transfer data during key exchange.
+||| Cannot transfer data after key exchange but before authentication.
 public export
 cannotTransferDuringKex : CanTransferData KeyExchanged -> Void
 cannotTransferDuringKex _ impossible
 
-||| Cannot transfer data during authentication.
+||| Cannot transfer data after authentication but before a channel is active.
 public export
 cannotTransferDuringAuth : CanTransferData Authenticated -> Void
 cannotTransferDuringAuth _ impossible
@@ -236,8 +232,8 @@ cannotGoBackToKex _ impossible
 ---------------------------------------------------------------------------
 
 ||| Check whether a bastion session state transition is valid.
-||| Note: this returns a Maybe of the pair (from, to) tags that would
-||| be valid, not the full GADT (which requires AuditEvidence).
+||| Note: this returns a Bool, not a ValidBastionTransition (which would
+||| need an AuditEvidence record).
 ||| The FFI layer uses this for stateless transition table queries.
 public export
 validateBastionTransition : (from : BastionState) -> (to : BastionState) -> Bool
@@ -253,13 +249,28 @@ validateBastionTransition Authenticated Closed        = True
 validateBastionTransition ChannelOpen   Closed        = True
 validateBastionTransition _             _             = False
 
+||| The check accepts every transition that ValidBastionTransition allows.
+public export
+validateAcceptsValid : ValidBastionTransition from to -> validateBastionTransition from to = True
+validateAcceptsValid (KexDone _)            = Refl
+validateAcceptsValid (AuthSuccess _)        = Refl
+validateAcceptsValid (FirstChannelOpened _) = Refl
+validateAcceptsValid (ChannelConfirmed _)   = Refl
+validateAcceptsValid (Rekey _)              = Refl
+validateAcceptsValid (AdditionalChannel _)  = Refl
+validateAcceptsValid (DataTransferred _)    = Refl
+validateAcceptsValid (GracefulDisconnect _) = Refl
+validateAcceptsValid (AbortConnected _)     = Refl
+validateAcceptsValid (AbortKeyExchanged _)  = Refl
+validateAcceptsValid (AbortAuthenticated _) = Refl
+validateAcceptsValid (AbortChannelOpen _)   = Refl
+
 ---------------------------------------------------------------------------
 -- Audit trail composition
 ---------------------------------------------------------------------------
 
-||| A sequence of validated, audited transitions forming a complete
-||| session history.  This is the bastion's audit trail — every step
-||| from connection to termination is recorded with evidence.
+||| A sequence of valid transitions from one state to another, each with its
+||| audit record.
 public export
 data AuditTrail : BastionState -> BastionState -> Type where
   ||| Empty trail — session is in its current state.
@@ -271,3 +282,31 @@ data AuditTrail : BastionState -> BastionState -> Type where
 public export
 CompleteAuditTrail : Type
 CompleteAuditTrail = AuditTrail Connected Closed
+
+||| The given state occurs somewhere in the trail.
+public export
+data Visits : BastionState -> AuditTrail a b -> Type where
+  ||| It is the state the trail starts in.
+  Now   : {0 t : AuditTrail a b} -> Visits a t
+  ||| It occurs after the first step.
+  Later : {0 step : ValidBastionTransition a mid} -> {0 rest : AuditTrail mid b}
+       -> Visits st rest -> Visits st (Step step rest)
+
+||| No trail leads from Closed to Active.
+public export
+closedStaysClosed : AuditTrail Closed Active -> Void
+closedStaysClosed (Step t _) = closedIsTerminal t
+
+||| Every trail from KeyExchanged to Active passes through Authenticated.
+public export
+activeNeedsAuth : (t : AuditTrail KeyExchanged Active) -> Visits Authenticated t
+activeNeedsAuth (Step (AuthSuccess _) _)          = Later Now
+activeNeedsAuth (Step (AbortKeyExchanged _) rest) = void (closedStaysClosed rest)
+
+||| Every trail from Connected to Active passes through key exchange and
+||| through authentication.
+public export
+activeNeedsKexAndAuth : (t : AuditTrail Connected Active)
+                     -> (Visits KeyExchanged t, Visits Authenticated t)
+activeNeedsKexAndAuth (Step (KexDone _) rest)        = (Later Now, Later (activeNeedsAuth rest))
+activeNeedsKexAndAuth (Step (AbortConnected _) rest) = void (closedStaysClosed rest)

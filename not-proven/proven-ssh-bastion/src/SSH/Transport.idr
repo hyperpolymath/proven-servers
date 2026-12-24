@@ -10,6 +10,8 @@
 
 module SSH.Transport
 
+import Data.Vect
+
 %default total
 
 -- ============================================================================
@@ -252,23 +254,17 @@ negotiateAlgorithms : (client : KexInit) -> (server : KexInit)
 negotiateAlgorithms c s =
   case negotiate c.kexAlgorithms s.kexAlgorithms of
     Nothing  => Left NoCommonKex
-    Just kex =>
-  case negotiate c.hostKeyAlgorithms s.hostKeyAlgorithms of
-    Nothing  => Left NoCommonHostKey
-    Just hk  =>
-  case negotiate c.ciphersClientServer s.ciphersClientServer of
-    Nothing  => Left NoCommonCipher
-    Just cc  =>
-  case negotiate c.ciphersServerClient s.ciphersServerClient of
-    Nothing  => Left NoCommonCipher
-    Just cs  =>
-  case negotiate c.macsClientServer s.macsClientServer of
-    Nothing  => Left NoCommonMAC
-    Just mc  =>
-  case negotiate c.macsServerClient s.macsServerClient of
-    Nothing  => Left NoCommonMAC
-    Just ms  =>
-  Right (MkNegotiated kex hk cc cs mc ms)
+    Just kex => case negotiate c.hostKeyAlgorithms s.hostKeyAlgorithms of
+      Nothing => Left NoCommonHostKey
+      Just hk => case negotiate c.ciphersClientServer s.ciphersClientServer of
+        Nothing => Left NoCommonCipher
+        Just cc => case negotiate c.ciphersServerClient s.ciphersServerClient of
+          Nothing => Left NoCommonCipher
+          Just cs => case negotiate c.macsClientServer s.macsClientServer of
+            Nothing => Left NoCommonMAC
+            Just mc => case negotiate c.macsServerClient s.macsServerClient of
+              Nothing => Left NoCommonMAC
+              Just ms => Right (MkNegotiated kex hk cc cs mc ms)
 
 -- ============================================================================
 -- Transport errors
