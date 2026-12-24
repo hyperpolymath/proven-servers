@@ -12,6 +12,7 @@ import Data.Nat
 import Data.Nat.Division
 import Data.So
 import Data.Vect
+import Syntax.PreorderReasoning
 
 %default total
 
@@ -51,7 +52,7 @@ padFrom (S r) alignment = alignment `minus` S r
 public export
 paddingFor : (offset : Nat) -> (alignment : Nat) -> Nat
 paddingFor offset 0 = 0
-paddingFor offset (S k) = padFrom (modNatNZ offset (S k) ItIsSucc) (S k)
+paddingFor offset (S k) = padFrom (modNatNZ offset (S k) SIsNonZero) (S k)
 
 ||| Align a size up to the next multiple of alignment
 public export
@@ -61,21 +62,22 @@ alignUp size alignment =
 
 padFromCompletes : (r, q, a : Nat) -> LT r a -> Divides a ((r + q * a) + padFrom r a)
 padFromCompletes Z q a _ = MkDivides q (plusZeroRightNeutral (q * a))
-padFromCompletes (S r) q a below = MkDivides (S q) (
-  rewrite plusCommutative (S r) (q * a) in
-  rewrite sym (plusAssociative (q * a) (S r) (a `minus` S r)) in
-  rewrite plusCommutative (S r) (a `minus` S r) in
-  rewrite plusMinusLte (S r) a (lteSuccLeft below) in
-  plusCommutative (q * a) a)
+padFromCompletes (S r) q a below = MkDivides (S q) (Calc $
+  |~ (S r + q * a) + (a `minus` S r)
+  ~~ (q * a + S r) + (a `minus` S r)   ...(cong (+ (a `minus` S r)) (plusCommutative (S r) (q * a)))
+  ~~ q * a + (S r + (a `minus` S r))   ...(sym (plusAssociative (q * a) (S r) (a `minus` S r)))
+  ~~ q * a + ((a `minus` S r) + S r)   ...(cong (q * a +) (plusCommutative (S r) (a `minus` S r)))
+  ~~ q * a + a                         ...(cong (q * a +) (plusMinusLte (S r) a (lteSuccLeft below)))
+  ~~ a + q * a                         ...(plusCommutative (q * a) a))
 
 ||| Rounding up always lands on a multiple of the alignment, for every size and every non-zero alignment.
 export
 alignUpDivides : (size, k : Nat) -> Divides (S k) (alignUp size (S k))
 alignUpDivides size k =
-  replace {p = \n => Divides (S k) (n + padFrom (modNatNZ size (S k) ItIsSucc) (S k))}
-    (sym (DivisionTheorem size (S k) ItIsSucc ItIsSucc))
-    (padFromCompletes (modNatNZ size (S k) ItIsSucc) (divNatNZ size (S k) ItIsSucc) (S k)
-      (boundModNatNZ size (S k) ItIsSucc))
+  replace {p = \n => Divides (S k) (n + padFrom (modNatNZ size (S k) SIsNonZero) (S k))}
+    (sym (DivisionTheorem size (S k) SIsNonZero SIsNonZero))
+    (padFromCompletes (modNatNZ size (S k) SIsNonZero) (divNatNZ size (S k) SIsNonZero) (S k)
+      (boundModNatNZ size (S k) SIsNonZero))
 
 --------------------------------------------------------------------------------
 -- Struct Model
