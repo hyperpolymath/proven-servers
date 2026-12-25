@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath) <j.d.a.jewell@open.ac.uk>
 name = "ProvenConnector"
-uuid = "c3b6cbca-1928-4d88-903d-3f2d6b650aad"
+uuid = "01a2ac2d-b312-84ea-86b4-52b8afacfe52" # ESTATE-UUID-V8 profile T (ADR-008); unregistered package
 version = "0.1.0"
 
 [deps]
