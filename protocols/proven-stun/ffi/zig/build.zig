@@ -69,4 +69,32 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run FFI unit tests");
     test_step.dependOn(&run_tests.step);
+
+    // -- Binding server --
+    const server_module = b.createModule(.{
+        .root_source_file = b.path("src/server.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "stun", .module = stun_module }},
+    });
+    const server_exe = b.addExecutable(.{
+        .name = "proven-stun-server",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "server", .module = server_module }},
+        }),
+    });
+    b.installArtifact(server_exe);
+    const server_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("test/server_test.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "stun", .module = stun_module },
+            .{ .name = "server", .module = server_module },
+        },
+    }) });
+    test_step.dependOn(&b.addRunArtifact(server_tests).step);
 }
