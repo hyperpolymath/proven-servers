@@ -54,7 +54,7 @@ pub const Server = struct {
             else => return err,
         };
         const source: wire.Source = switch (from.any.family) {
-            posix.AF.INET => .{ .ip4 = .{ .addr = @bitCast(from.in.sa.addr), .port = from.getPort() } },
+            posix.AF.INET => .{ .ip4 = .{ .addr = std.mem.toBytes(from.in.sa.addr), .port = from.getPort() } },
             posix.AF.INET6 => .fromIp6(from.in6.sa.addr, from.getPort()),
             else => return,
         };
