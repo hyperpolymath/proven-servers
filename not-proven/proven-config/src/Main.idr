@@ -33,7 +33,7 @@ main = do
     [ show RequireTLS, show RequireAuth, show RequireEncryption
     , show AllowPlaintext, show AllowAnonymous ]
   showConstructors "OverrideLevel"
-    [ show Default, show User, show Admin, show Emergency ]
+    [ show DefaultLevel, show Config.Types.User, show Admin, show Emergency ]
   showConstructors "ConfigError"
     [ show ParseError, show SchemaViolation, show SecurityDowngrade
     , show ConflictingValues, show UnknownKey ]

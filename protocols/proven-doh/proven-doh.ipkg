@@ -15,4 +15,4 @@ modules = DoH
         , DoH.Types
         , Main
         , DoHABI.Types
-        , DoHABI.Foreign
+        , DoHABI.Transitions, DoHABI.Foreign

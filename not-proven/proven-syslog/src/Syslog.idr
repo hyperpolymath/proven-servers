@@ -7,7 +7,7 @@
 --   - Facility: 24 facility codes with compile-time exhaustive matching
 --   - Severity: 8 severity levels with Ord for filtering
 --   - Priority: Combined facility*8+severity encoding with validated range 0-191
---   - Message: Full RFC 5424 message structure with structured data and validation
+--   - Message: Full RFC 5424 message structure with structured data and length checks
 --   - Transport: UDP/514, TCP/514, TLS/6514 with property functions
 --
 -- This module defines the core Syslog types and re-exports submodules.

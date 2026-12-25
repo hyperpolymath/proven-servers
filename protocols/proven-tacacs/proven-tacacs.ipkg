@@ -14,5 +14,6 @@ executable = "proven-tacacs"
 modules = TACACS
         , TACACSABI.Types
         , TACACSABI.Foreign
+        , TACACSABI.Transitions
         , TACACS.Types
         , Main

@@ -231,3 +231,32 @@ canSendData s = s.state == WSOpen
 public export
 isClosed : WSSession -> Bool
 isClosed s = s.state == WSClosed
+
+---------------------------------------------------------------------------
+-- WSState (4 constructors, tags 0-3)
+---------------------------------------------------------------------------
+
+||| The number that stands for a WSState across the C interface.
+public export
+wsStateToTag : WSState -> Bits8
+wsStateToTag Connecting = 0
+wsStateToTag WSOpen = 1
+wsStateToTag WSClosing = 2
+wsStateToTag WSClosed = 3
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToWSState : Bits8 -> Maybe WSState
+tagToWSState 0 = Just Connecting
+tagToWSState 1 = Just WSOpen
+tagToWSState 2 = Just WSClosing
+tagToWSState 3 = Just WSClosed
+tagToWSState _ = Nothing
+
+||| Reading back an encoded WSState gives the one you started with.
+public export
+wsStateRoundtrip : (x : WSState) -> tagToWSState (wsStateToTag x) = Just x
+wsStateRoundtrip Connecting = Refl
+wsStateRoundtrip WSOpen = Refl
+wsStateRoundtrip WSClosing = Refl
+wsStateRoundtrip WSClosed = Refl

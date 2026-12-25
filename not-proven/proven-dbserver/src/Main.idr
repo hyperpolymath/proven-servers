@@ -41,7 +41,7 @@ main = do
   putStrLn $ "  " ++ show Rollback
 
   putStrLn "\n--- DataType ---"
-  putStrLn $ "  " ++ show Integer
+  putStrLn $ "  " ++ show IntegerType
   putStrLn $ "  " ++ show Float
   putStrLn $ "  " ++ show Text
   putStrLn $ "  " ++ show Blob

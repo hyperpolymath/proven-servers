@@ -210,6 +210,7 @@ test "close rejects invalid code" {
 test "ws_can_transition matches connection lifecycle" {
     // Valid
     try std.testing.expectEqual(@as(u8, 1), ws.ws_can_transition(0, 1)); // Connecting -> Open
+    try std.testing.expectEqual(@as(u8, 1), ws.ws_can_transition(0, 3)); // Connecting -> Closed (handshake failed)
     try std.testing.expectEqual(@as(u8, 1), ws.ws_can_transition(1, 2)); // Open -> Closing
     try std.testing.expectEqual(@as(u8, 1), ws.ws_can_transition(2, 3)); // Closing -> Closed
     try std.testing.expectEqual(@as(u8, 1), ws.ws_can_transition(1, 3)); // Open -> Closed (abnormal)

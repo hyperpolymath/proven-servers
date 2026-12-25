@@ -13,6 +13,6 @@ executable = "proven-sdn"
 
 modules = SDN
         , SDNABI.Types
-        , SDNABI.Foreign
+        , SDNABI.Transitions, SDNABI.Foreign
         , SDN.Types
         , Main

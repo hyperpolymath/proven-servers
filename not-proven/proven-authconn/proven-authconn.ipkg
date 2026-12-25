@@ -12,7 +12,7 @@ authors = "Jonathan D.A. Jewell"
 brief   = "Authentication provider connector interface types for proven-servers"
 
 sourcedir = "src"
-modules   = AuthConn, AuthConn.Types, Main
+modules   = AuthConn, AuthConn.Types, AuthConnABI, AuthConnABI.Layout, AuthConnABI.Transitions, AuthConnABI.Foreign, Main
 
 main      = Main
 executable = proven-authconn

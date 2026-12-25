@@ -13,6 +13,6 @@ executable = "proven-triplestore"
 
 modules = Triplestore
         , TriplestoreABI.Types
-        , TriplestoreABI.Foreign
+        , TriplestoreABI.Transitions, TriplestoreABI.Foreign
         , Triplestore.Types
         , Main

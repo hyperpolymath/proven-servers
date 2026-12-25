@@ -10,7 +10,7 @@ authors = "Jonathan D.A. Jewell"
 brief   = "Typed socket operations — core primitive for proven-servers"
 
 sourcedir = "src"
-modules   = Socket, Socket.Types, Main
+modules   = Socket, Socket.Types, SocketABI, SocketABI.Layout, SocketABI.Transitions, SocketABI.Foreign, Main
 
 main      = Main
 executable = proven-socket

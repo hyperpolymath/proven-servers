@@ -13,5 +13,5 @@ executable = "proven-monitor"
 
 modules = Monitor
         , MonitorABI.Types
-        , MonitorABI.Foreign
+        , MonitorABI.Transitions, MonitorABI.Foreign
         , Monitor.Types

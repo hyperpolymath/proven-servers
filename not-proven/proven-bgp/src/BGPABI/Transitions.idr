@@ -16,10 +16,11 @@
 --     +------- any error/stop -------- Established <-------+
 --
 -- Every arrow has exactly one ValidBGPTransition constructor.
--- Invalid transitions are impossible to construct -- rejected at compile time.
+-- transitionValid proves that BGP.FSM.transition follows this relation.
 
 module BGPABI.Transitions
 
+import Data.Maybe
 import BGP.FSM
 import BGPABI.Layout
 
@@ -192,3 +193,151 @@ validateBGPTransition OpenConfirm Idle        = Just OpenConfToIdle
 validateBGPTransition Established Established = Just EstabToEstab
 validateBGPTransition Established Idle        = Just EstabToIdle
 validateBGPTransition _           _           = Nothing
+
+||| validateBGPTransition finds a witness for every pair that ValidBGPTransition allows.
+public export
+validateBGPTransitionComplete : ValidBGPTransition from to -> isJust (validateBGPTransition from to) = True
+validateBGPTransitionComplete IdleToConnect      = Refl
+validateBGPTransitionComplete ConnectToOpenSent  = Refl
+validateBGPTransitionComplete ConnectToActive    = Refl
+validateBGPTransitionComplete ConnectToOpenConf  = Refl
+validateBGPTransitionComplete ConnectToIdle      = Refl
+validateBGPTransitionComplete ActiveToConnect    = Refl
+validateBGPTransitionComplete ActiveToOpenSent   = Refl
+validateBGPTransitionComplete ActiveToOpenConf   = Refl
+validateBGPTransitionComplete ActiveToIdle       = Refl
+validateBGPTransitionComplete OpenSentToOpenConf = Refl
+validateBGPTransitionComplete OpenSentToActive   = Refl
+validateBGPTransitionComplete OpenSentToIdle     = Refl
+validateBGPTransitionComplete OpenConfToEstab    = Refl
+validateBGPTransitionComplete OpenConfToOpenConf = Refl
+validateBGPTransitionComplete OpenConfToIdle     = Refl
+validateBGPTransitionComplete EstabToEstab       = Refl
+validateBGPTransitionComplete EstabToIdle        = Refl
+
+---------------------------------------------------------------------------
+-- The FSM follows the relation
+---------------------------------------------------------------------------
+
+||| For every state and event, BGP.FSM.transition either stays where it is
+||| or makes a move that ValidBGPTransition allows. It stays put in Idle for
+||| every event except the two start events, and in Connect when the connect
+||| retry timer expires.
+public export
+transitionValid : (s : BGPState) -> (e : BGPEvent)
+               -> Either ((transition s e).newState = s)
+                         (ValidBGPTransition s (transition s e).newState)
+transitionValid Idle        ManualStart              = Right IdleToConnect
+transitionValid Idle        ManualStop               = Left Refl
+transitionValid Idle        AutomaticStart           = Right IdleToConnect
+transitionValid Idle        ConnectRetryTimerExpires = Left Refl
+transitionValid Idle        HoldTimerExpires         = Left Refl
+transitionValid Idle        KeepaliveTimerExpires    = Left Refl
+transitionValid Idle        DelayOpenTimerExpires    = Left Refl
+transitionValid Idle        TcpConnectionValid       = Left Refl
+transitionValid Idle        TcpCRAcked               = Left Refl
+transitionValid Idle        TcpConnectionConfirmed   = Left Refl
+transitionValid Idle        TcpConnectionFails       = Left Refl
+transitionValid Idle        BGPOpenReceived          = Left Refl
+transitionValid Idle        BGPHeaderErr             = Left Refl
+transitionValid Idle        BGPOpenMsgErr            = Left Refl
+transitionValid Idle        NotifMsgVerErr           = Left Refl
+transitionValid Idle        NotifMsg                 = Left Refl
+transitionValid Idle        KeepAliveMsg             = Left Refl
+transitionValid Idle        UpdateMsg                = Left Refl
+transitionValid Idle        UpdateMsgErr             = Left Refl
+transitionValid Connect     ManualStart              = Right ConnectToIdle
+transitionValid Connect     ManualStop               = Right ConnectToIdle
+transitionValid Connect     AutomaticStart           = Right ConnectToIdle
+transitionValid Connect     ConnectRetryTimerExpires = Left Refl
+transitionValid Connect     HoldTimerExpires         = Right ConnectToIdle
+transitionValid Connect     KeepaliveTimerExpires    = Right ConnectToIdle
+transitionValid Connect     DelayOpenTimerExpires    = Right ConnectToIdle
+transitionValid Connect     TcpConnectionValid       = Right ConnectToIdle
+transitionValid Connect     TcpCRAcked               = Right ConnectToOpenSent
+transitionValid Connect     TcpConnectionConfirmed   = Right ConnectToOpenSent
+transitionValid Connect     TcpConnectionFails       = Right ConnectToActive
+transitionValid Connect     BGPOpenReceived          = Right ConnectToOpenConf
+transitionValid Connect     BGPHeaderErr             = Right ConnectToIdle
+transitionValid Connect     BGPOpenMsgErr            = Right ConnectToIdle
+transitionValid Connect     NotifMsgVerErr           = Right ConnectToIdle
+transitionValid Connect     NotifMsg                 = Right ConnectToIdle
+transitionValid Connect     KeepAliveMsg             = Right ConnectToIdle
+transitionValid Connect     UpdateMsg                = Right ConnectToIdle
+transitionValid Connect     UpdateMsgErr             = Right ConnectToIdle
+transitionValid Active      ManualStart              = Right ActiveToIdle
+transitionValid Active      ManualStop               = Right ActiveToIdle
+transitionValid Active      AutomaticStart           = Right ActiveToIdle
+transitionValid Active      ConnectRetryTimerExpires = Right ActiveToConnect
+transitionValid Active      HoldTimerExpires         = Right ActiveToIdle
+transitionValid Active      KeepaliveTimerExpires    = Right ActiveToIdle
+transitionValid Active      DelayOpenTimerExpires    = Right ActiveToIdle
+transitionValid Active      TcpConnectionValid       = Right ActiveToIdle
+transitionValid Active      TcpCRAcked               = Right ActiveToOpenSent
+transitionValid Active      TcpConnectionConfirmed   = Right ActiveToOpenSent
+transitionValid Active      TcpConnectionFails       = Right ActiveToIdle
+transitionValid Active      BGPOpenReceived          = Right ActiveToOpenConf
+transitionValid Active      BGPHeaderErr             = Right ActiveToIdle
+transitionValid Active      BGPOpenMsgErr            = Right ActiveToIdle
+transitionValid Active      NotifMsgVerErr           = Right ActiveToIdle
+transitionValid Active      NotifMsg                 = Right ActiveToIdle
+transitionValid Active      KeepAliveMsg             = Right ActiveToIdle
+transitionValid Active      UpdateMsg                = Right ActiveToIdle
+transitionValid Active      UpdateMsgErr             = Right ActiveToIdle
+transitionValid OpenSent    ManualStart              = Right OpenSentToIdle
+transitionValid OpenSent    ManualStop               = Right OpenSentToIdle
+transitionValid OpenSent    AutomaticStart           = Right OpenSentToIdle
+transitionValid OpenSent    ConnectRetryTimerExpires = Right OpenSentToIdle
+transitionValid OpenSent    HoldTimerExpires         = Right OpenSentToIdle
+transitionValid OpenSent    KeepaliveTimerExpires    = Right OpenSentToIdle
+transitionValid OpenSent    DelayOpenTimerExpires    = Right OpenSentToIdle
+transitionValid OpenSent    TcpConnectionValid       = Right OpenSentToIdle
+transitionValid OpenSent    TcpCRAcked               = Right OpenSentToIdle
+transitionValid OpenSent    TcpConnectionConfirmed   = Right OpenSentToIdle
+transitionValid OpenSent    TcpConnectionFails       = Right OpenSentToActive
+transitionValid OpenSent    BGPOpenReceived          = Right OpenSentToOpenConf
+transitionValid OpenSent    BGPHeaderErr             = Right OpenSentToIdle
+transitionValid OpenSent    BGPOpenMsgErr            = Right OpenSentToIdle
+transitionValid OpenSent    NotifMsgVerErr           = Right OpenSentToIdle
+transitionValid OpenSent    NotifMsg                 = Right OpenSentToIdle
+transitionValid OpenSent    KeepAliveMsg             = Right OpenSentToIdle
+transitionValid OpenSent    UpdateMsg                = Right OpenSentToIdle
+transitionValid OpenSent    UpdateMsgErr             = Right OpenSentToIdle
+transitionValid OpenConfirm ManualStart              = Right OpenConfToIdle
+transitionValid OpenConfirm ManualStop               = Right OpenConfToIdle
+transitionValid OpenConfirm AutomaticStart           = Right OpenConfToIdle
+transitionValid OpenConfirm ConnectRetryTimerExpires = Right OpenConfToIdle
+transitionValid OpenConfirm HoldTimerExpires         = Right OpenConfToIdle
+transitionValid OpenConfirm KeepaliveTimerExpires    = Right OpenConfToOpenConf
+transitionValid OpenConfirm DelayOpenTimerExpires    = Right OpenConfToIdle
+transitionValid OpenConfirm TcpConnectionValid       = Right OpenConfToIdle
+transitionValid OpenConfirm TcpCRAcked               = Right OpenConfToIdle
+transitionValid OpenConfirm TcpConnectionConfirmed   = Right OpenConfToIdle
+transitionValid OpenConfirm TcpConnectionFails       = Right OpenConfToIdle
+transitionValid OpenConfirm BGPOpenReceived          = Right OpenConfToIdle
+transitionValid OpenConfirm BGPHeaderErr             = Right OpenConfToIdle
+transitionValid OpenConfirm BGPOpenMsgErr            = Right OpenConfToIdle
+transitionValid OpenConfirm NotifMsgVerErr           = Right OpenConfToIdle
+transitionValid OpenConfirm NotifMsg                 = Right OpenConfToIdle
+transitionValid OpenConfirm KeepAliveMsg             = Right OpenConfToEstab
+transitionValid OpenConfirm UpdateMsg                = Right OpenConfToIdle
+transitionValid OpenConfirm UpdateMsgErr             = Right OpenConfToIdle
+transitionValid Established ManualStart              = Right EstabToIdle
+transitionValid Established ManualStop               = Right EstabToIdle
+transitionValid Established AutomaticStart           = Right EstabToIdle
+transitionValid Established ConnectRetryTimerExpires = Right EstabToIdle
+transitionValid Established HoldTimerExpires         = Right EstabToIdle
+transitionValid Established KeepaliveTimerExpires    = Right EstabToEstab
+transitionValid Established DelayOpenTimerExpires    = Right EstabToIdle
+transitionValid Established TcpConnectionValid       = Right EstabToIdle
+transitionValid Established TcpCRAcked               = Right EstabToIdle
+transitionValid Established TcpConnectionConfirmed   = Right EstabToIdle
+transitionValid Established TcpConnectionFails       = Right EstabToIdle
+transitionValid Established BGPOpenReceived          = Right EstabToIdle
+transitionValid Established BGPHeaderErr             = Right EstabToIdle
+transitionValid Established BGPOpenMsgErr            = Right EstabToIdle
+transitionValid Established NotifMsgVerErr           = Right EstabToIdle
+transitionValid Established NotifMsg                 = Right EstabToIdle
+transitionValid Established KeepAliveMsg             = Right EstabToEstab
+transitionValid Established UpdateMsg                = Right EstabToEstab
+transitionValid Established UpdateMsgErr             = Right EstabToIdle

@@ -7,7 +7,7 @@
 --   - Opcode: 5 operation codes with compile-time exhaustive matching
 --   - Error: 8 error codes with standard messages and classification
 --   - Packet: 5 packet variants with validated block numbers and payload sizes
---   - Transfer: 5-state transfer FSM with valid-transition-only types
+--   - Transfer: 5-state transfer FSM; an event that does not fit is flagged and changes nothing
 --   - Mode: 3 transfer modes (NetASCII, Octet, Mail) with property functions
 --
 -- This module defines the core TFTP types and re-exports submodules.

@@ -82,7 +82,7 @@ peerProcessUpdate peer update =
                    update.withdrawnRoutes
       -- Add new routes from NLRI
       newEntries = map (\pfx => MkRouteEntry
-        { prefix     = pfx
+        { routePrefix = pfx
         , attributes = update.pathAttributes
         , peerAddr   = peer.config.peerAddress
         , peerAS     = peer.config.peerAS

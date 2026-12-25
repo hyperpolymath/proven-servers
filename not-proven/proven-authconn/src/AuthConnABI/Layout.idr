@@ -142,14 +142,14 @@ tokenStateSize = 1
 |||
 ||| Tag assignments:
 |||   Valid      = 0
-|||   Expired    = 1
-|||   Revoked    = 2
+|||   ExpiredToken = 1
+|||   RevokedToken = 2
 |||   Refreshing = 3
 public export
 tokenStateToTag : TokenState -> Bits8
 tokenStateToTag Valid      = 0
-tokenStateToTag Expired    = 1
-tokenStateToTag Revoked    = 2
+tokenStateToTag ExpiredToken = 1
+tokenStateToTag RevokedToken = 2
 tokenStateToTag Refreshing = 3
 
 ||| Recover TokenState from its C-ABI byte value.
@@ -157,8 +157,8 @@ tokenStateToTag Refreshing = 3
 public export
 tagToTokenState : Bits8 -> Maybe TokenState
 tagToTokenState 0 = Just Valid
-tagToTokenState 1 = Just Expired
-tagToTokenState 2 = Just Revoked
+tagToTokenState 1 = Just ExpiredToken
+tagToTokenState 2 = Just RevokedToken
 tagToTokenState 3 = Just Refreshing
 tagToTokenState _ = Nothing
 
@@ -166,8 +166,8 @@ tagToTokenState _ = Nothing
 public export
 tokenStateRoundtrip : (ts : TokenState) -> tagToTokenState (tokenStateToTag ts) = Just ts
 tokenStateRoundtrip Valid      = Refl
-tokenStateRoundtrip Expired    = Refl
-tokenStateRoundtrip Revoked    = Refl
+tokenStateRoundtrip ExpiredToken = Refl
+tokenStateRoundtrip RevokedToken = Refl
 tokenStateRoundtrip Refreshing = Refl
 
 ---------------------------------------------------------------------------

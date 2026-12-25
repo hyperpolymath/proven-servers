@@ -242,7 +242,7 @@ pub export fn ptp_can_transition(from: u8, to: u8) callconv(.c) u8 {
     // Disabled (2) -> Initializing (0) (ENABLE)
     if (from == 2 and to == 0) return 1;
     // Any state -> Disabled (2) (DISABLE)
-    if (to == 2 and from != 2) return 1;
+    if (to == 2 and from <= 8 and from != 2) return 1;
     return 0;
 }
 

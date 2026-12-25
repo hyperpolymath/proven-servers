@@ -310,3 +310,33 @@ pathAttrTypeRoundtripKnown LOCAL_PREF      = Refl
 pathAttrTypeRoundtripKnown ATOMIC_AGGR     = Refl
 pathAttrTypeRoundtripKnown AGGREGATOR      = Refl
 pathAttrTypeRoundtripKnown (UnknownAttr _) = ()
+
+---------------------------------------------------------------------------
+-- MessageType (4 constructors, tags 0-3)
+---------------------------------------------------------------------------
+
+||| The number that stands for a MessageType across the C interface. The number on
+||| the wire is another one.
+public export
+messageTypeToTag : MessageType -> Bits8
+messageTypeToTag OPEN = 0
+messageTypeToTag UPDATE = 1
+messageTypeToTag NOTIFICATION = 2
+messageTypeToTag KEEPALIVE = 3
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToMessageType : Bits8 -> Maybe MessageType
+tagToMessageType 0 = Just OPEN
+tagToMessageType 1 = Just UPDATE
+tagToMessageType 2 = Just NOTIFICATION
+tagToMessageType 3 = Just KEEPALIVE
+tagToMessageType _ = Nothing
+
+||| Reading back an encoded MessageType gives the one you started with.
+public export
+messageTypeTagRoundtrip : (x : MessageType) -> tagToMessageType (messageTypeToTag x) = Just x
+messageTypeTagRoundtrip OPEN = Refl
+messageTypeTagRoundtrip UPDATE = Refl
+messageTypeTagRoundtrip NOTIFICATION = Refl
+messageTypeTagRoundtrip KEEPALIVE = Refl

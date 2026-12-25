@@ -16,6 +16,6 @@ executable = "proven-neurosym"
 
 modules = Main, Neurosym, Neurosym.Types
         , NeurosymABI.Types
-        , NeurosymABI.Foreign
+        , NeurosymABI.Transitions, NeurosymABI.Foreign
 
 depends = base, prelude

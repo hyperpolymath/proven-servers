@@ -13,6 +13,6 @@ executable = "proven-mdns"
 
 modules = MDNS
         , MdnsABI.Types
-        , MdnsABI.Foreign
+        , MdnsABI.Transitions, MdnsABI.Foreign
         , MDNS.Types
         , Main

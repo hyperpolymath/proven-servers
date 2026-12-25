@@ -7,8 +7,10 @@
 -- for C interop.  Each type gets a total encoder, partial decoder, and
 -- roundtrip proof.
 --
--- Tag values here MUST match the C header (generated/abi/ssh_bastion.h)
--- and the Zig FFI enums (ffi/zig/src/ssh_bastion.zig) exactly.
+-- Tag values here MUST match the Zig FFI enums
+-- (ffi/zig/src/ssh_bastion.zig) exactly. This package has no C header.
+-- SessionState has no Zig enum; the Zig side uses the BastionState of
+-- SSHABI.Transitions, which has no encoder here.
 
 module SSHABI.Layout
 

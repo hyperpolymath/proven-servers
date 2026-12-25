@@ -104,7 +104,7 @@ data FileType : Type where
   ||| Character special device (NF4CHR).
   CharDevice  : FileType
   ||| Symbolic link (NF4LNK).
-  Link        : FileType
+  SymLink     : FileType
   ||| Named socket (NF4SOCK).
   Socket      : FileType
   ||| Named pipe / FIFO (NF4FIFO).
@@ -116,7 +116,7 @@ Eq FileType where
   Directory   == Directory   = True
   BlockDevice == BlockDevice = True
   CharDevice  == CharDevice  = True
-  Link        == Link        = True
+  SymLink     == SymLink     = True
   Socket      == Socket      = True
   FIFO        == FIFO        = True
   _           == _           = False
@@ -127,7 +127,7 @@ Show FileType where
   show Directory   = "NF4DIR"
   show BlockDevice = "NF4BLK"
   show CharDevice  = "NF4CHR"
-  show Link        = "NF4LNK"
+  show SymLink     = "NF4LNK"
   show Socket      = "NF4SOCK"
   show FIFO        = "NF4FIFO"
 
@@ -150,7 +150,7 @@ data Status : Type where
   ||| I/O error on a non-existent device (NFS4ERR_NXIO, 6).
   NxIO     : Status
   ||| Access denied by ACL or mode (NFS4ERR_ACCESS, 13).
-  Access   : Status
+  AccessDenied : Status
   ||| File or directory already exists (NFS4ERR_EXIST, 17).
   Exist    : Status
   ||| Target is not a directory (NFS4ERR_NOTDIR, 20).
@@ -175,7 +175,7 @@ Eq Status where
   NoEnt    == NoEnt    = True
   IO       == IO       = True
   NxIO     == NxIO     = True
-  Access   == Access   = True
+  AccessDenied == AccessDenied = True
   Exist    == Exist    = True
   NotDir   == NotDir   = True
   IsDir    == IsDir    = True
@@ -193,7 +193,7 @@ Show Status where
   show NoEnt    = "NFS4ERR_NOENT(2)"
   show IO       = "NFS4ERR_IO(5)"
   show NxIO     = "NFS4ERR_NXIO(6)"
-  show Access   = "NFS4ERR_ACCESS(13)"
+  show AccessDenied = "NFS4ERR_ACCESS(13)"
   show Exist    = "NFS4ERR_EXIST(17)"
   show NotDir   = "NFS4ERR_NOTDIR(20)"
   show IsDir    = "NFS4ERR_ISDIR(21)"
@@ -216,10 +216,10 @@ allOperations = [Access, Close, Commit, Create, GetAttr, Link, Lock,
 ||| All NFSv4 file types.
 public export
 allFileTypes : List FileType
-allFileTypes = [Regular, Directory, BlockDevice, CharDevice, Link, Socket, FIFO]
+allFileTypes = [Regular, Directory, BlockDevice, CharDevice, SymLink, Socket, FIFO]
 
 ||| All NFSv4 status codes.
 public export
 allStatuses : List Status
-allStatuses = [Ok, Perm, NoEnt, IO, NxIO, Access, Exist,
+allStatuses = [Ok, Perm, NoEnt, IO, NxIO, AccessDenied, Exist,
                NotDir, IsDir, FBig, NoSpc, ROfs, NotEmpty, Stale]

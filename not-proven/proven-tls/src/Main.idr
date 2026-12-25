@@ -34,7 +34,7 @@ main = do
     , show Established, show Closed ]
   showConstructors "CertValidation"
     [ show Valid, show Expired, show NotYetValid, show Revoked
-    , show SelfSigned, show UnknownCA, show HostnameMismatch
+    , show SelfSigned, show CertUnknownCA, show HostnameMismatch
     , show WeakKey, show WeakSignature ]
   showConstructors "AlertLevel"
     [ show Warning, show Fatal ]

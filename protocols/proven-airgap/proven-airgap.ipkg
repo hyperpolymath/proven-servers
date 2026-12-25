@@ -13,6 +13,6 @@ executable = "proven-airgap"
 
 modules = Airgap
         , AirgapABI.Types
-        , AirgapABI.Foreign
+        , AirgapABI.Transitions, AirgapABI.Foreign
         , Airgap.Types
         , Main

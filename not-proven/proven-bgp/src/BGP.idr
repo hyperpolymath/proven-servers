@@ -4,16 +4,17 @@
 -- proven-bgp: A BGP-4 (RFC 4271) implementation that cannot crash.
 --
 -- Architecture:
---   - FSM: 6 states, 28 events (proven at compile time via dependent types)
---   - Message parsing: Bounds-checked via SafeBuffer (no buffer overflows)
---   - Network I/O: SafeNetwork (validated IP addresses)
---   - Timers: SafeMonotonic (no timer overflow)
---   - Route selection: SafeMath (no integer overflow in path comparison)
+--   - FSM: 6 states, 19 events, a total transition function that is proved
+--     to make only the moves listed in BGPABI.Transitions
+--   - Messages, routes, peers and configuration as plain data types with
+--     total functions; nothing further is proved about them
+--   - Network I/O and timers are not implemented in Idris
 --
 -- This module defines the core BGP types and re-exports submodules.
 
 module BGP
 
+import public Data.Vect
 import public BGP.FSM
 import public BGP.Message
 import public BGP.Route

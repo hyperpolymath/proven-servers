@@ -11,4 +11,4 @@ sourcedir = "src"
 
 modules = CalDAV.Types
         , CalDAVABI.Types
-        , CalDAVABI.Foreign
+        , CalDAVABI.Transitions, CalDAVABI.Foreign

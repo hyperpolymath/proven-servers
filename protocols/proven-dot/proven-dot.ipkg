@@ -15,4 +15,4 @@ modules = DoT
         , DoT.Types
         , Main
         , DoTABI.Types
-        , DoTABI.Foreign
+        , DoTABI.Transitions, DoTABI.Foreign

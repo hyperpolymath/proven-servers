@@ -13,6 +13,6 @@ executable = "proven-voip"
 
 modules = VoIP
         , VoIPABI.Types
-        , VoIPABI.Foreign
+        , VoIPABI.Transitions, VoIPABI.Foreign
         , VoIP.Types
         , Main

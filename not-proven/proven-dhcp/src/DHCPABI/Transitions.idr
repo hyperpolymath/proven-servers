@@ -33,6 +33,7 @@
 
 module DHCPABI.Transitions
 
+import Data.Maybe
 import DHCPABI.Layout
 
 %default total
@@ -216,6 +217,18 @@ validateDhcpTransition OfferSent        Idle             = Just AbortOffer
 validateDhcpTransition RequestReceived  Idle             = Just AbortRequest
 validateDhcpTransition _                _                = Nothing
 
+||| validateDhcpTransition finds a witness for every pair that ValidDhcpTransition allows.
+public export
+validateDhcpTransitionComplete : ValidDhcpTransition from to -> isJust (validateDhcpTransition from to) = True
+validateDhcpTransitionComplete ReceiveDiscover = Refl
+validateDhcpTransitionComplete SendOffer       = Refl
+validateDhcpTransitionComplete ReceiveRequest  = Refl
+validateDhcpTransitionComplete SendAck         = Refl
+validateDhcpTransitionComplete SendNak         = Refl
+validateDhcpTransitionComplete AbortDiscover   = Refl
+validateDhcpTransitionComplete AbortOffer      = Refl
+validateDhcpTransitionComplete AbortRequest    = Refl
+
 ||| Check whether a lease state transition is valid.
 public export
 validateLeaseTransition : (from : LeaseState) -> (to : LeaseState)
@@ -231,3 +244,52 @@ validateLeaseTransition Expired   Available = Just ReclaimAddress
 validateLeaseTransition Bound     Available = Just ReleaseLease
 validateLeaseTransition Offered   Available = Just DeclineOffer
 validateLeaseTransition _         _         = Nothing
+
+||| validateLeaseTransition finds a witness for every pair that ValidLeaseTransition allows.
+public export
+validateLeaseTransitionComplete : ValidLeaseTransition from to -> isJust (validateLeaseTransition from to) = True
+validateLeaseTransitionComplete AllocateOffer  = Refl
+validateLeaseTransitionComplete BindLease      = Refl
+validateLeaseTransitionComplete BeginRenew     = Refl
+validateLeaseTransitionComplete RenewSuccess   = Refl
+validateLeaseTransitionComplete BeginRebind    = Refl
+validateLeaseTransitionComplete RebindSuccess  = Refl
+validateLeaseTransitionComplete ExpireLease    = Refl
+validateLeaseTransitionComplete ReclaimAddress = Refl
+validateLeaseTransitionComplete ReleaseLease   = Refl
+validateLeaseTransitionComplete DeclineOffer   = Refl
+
+-- ============================================================================
+-- DhcpState (6 constructors, tags 0-5)
+-- ============================================================================
+
+||| The number that stands for a DhcpState across the C interface.
+public export
+dhcpStateToTag : DhcpState -> Bits8
+dhcpStateToTag Idle = 0
+dhcpStateToTag DiscoverReceived = 1
+dhcpStateToTag OfferSent = 2
+dhcpStateToTag RequestReceived = 3
+dhcpStateToTag AckSent = 4
+dhcpStateToTag NakSent = 5
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToDhcpState : Bits8 -> Maybe DhcpState
+tagToDhcpState 0 = Just Idle
+tagToDhcpState 1 = Just DiscoverReceived
+tagToDhcpState 2 = Just OfferSent
+tagToDhcpState 3 = Just RequestReceived
+tagToDhcpState 4 = Just AckSent
+tagToDhcpState 5 = Just NakSent
+tagToDhcpState _ = Nothing
+
+||| Reading back an encoded DhcpState gives the one you started with.
+public export
+dhcpStateRoundtrip : (x : DhcpState) -> tagToDhcpState (dhcpStateToTag x) = Just x
+dhcpStateRoundtrip Idle = Refl
+dhcpStateRoundtrip DiscoverReceived = Refl
+dhcpStateRoundtrip OfferSent = Refl
+dhcpStateRoundtrip RequestReceived = Refl
+dhcpStateRoundtrip AckSent = Refl
+dhcpStateRoundtrip NakSent = Refl

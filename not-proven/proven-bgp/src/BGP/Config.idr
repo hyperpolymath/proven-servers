@@ -15,6 +15,14 @@ import BGP.Peer
 -- Router configuration
 -- ============================================================================
 
+||| Logging levels.
+public export
+data LogLevel : Type where
+  LogError   : LogLevel
+  LogWarning : LogLevel
+  LogInfo    : LogLevel
+  LogDebug   : LogLevel
+
 ||| Global BGP router configuration.
 public export
 record RouterConfig where
@@ -25,14 +33,6 @@ record RouterConfig where
   listenPort : Bits16          -- Port to listen on (default 179)
   peers      : List PeerConfig -- Configured BGP peers
   logLevel   : LogLevel        -- Logging verbosity
-
-||| Logging levels.
-public export
-data LogLevel : Type where
-  LogError   : LogLevel
-  LogWarning : LogLevel
-  LogInfo    : LogLevel
-  LogDebug   : LogLevel
 
 ||| Default configuration with sensible defaults.
 public export

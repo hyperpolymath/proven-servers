@@ -13,6 +13,6 @@ executable = "proven-graphdb"
 
 modules = Graphdb
         , GraphdbABI.Types
-        , GraphdbABI.Foreign
+        , GraphdbABI.Transitions, GraphdbABI.Foreign
         , Graphdb.Types
         , Main

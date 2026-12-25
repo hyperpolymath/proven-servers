@@ -20,6 +20,8 @@ import SSH.Channel
 import SSH.Session
 import SSH.Config
 import System
+import Data.String
+import Data.Vect
 
 %default total
 

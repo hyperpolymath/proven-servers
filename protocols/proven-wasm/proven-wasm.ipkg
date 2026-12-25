@@ -13,7 +13,7 @@ executable = "proven-wasm"
 
 modules = WASM
         , WASMABI.Types
-        , WASMABI.Foreign
+        , WASMABI.Transitions, WASMABI.Foreign
         , WASM.ValType
         , WASM.Instruction
         , WASM.Module

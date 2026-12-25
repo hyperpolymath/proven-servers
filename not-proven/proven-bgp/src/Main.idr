@@ -3,10 +3,7 @@
 --
 -- proven-bgp: Main entry point
 --
--- A BGP-4 router implementation that cannot crash on malformed input.
--- Uses proven's SafeStateMachine for the BGP FSM, SafeBuffer for
--- message parsing, SafeNetwork for IP validation, and SafeMath for
--- route comparison arithmetic.
+-- Demonstrates the BGP-4 state machine and best path selection.
 --
 -- Usage:
 --   proven-bgp --router-id 10.0.0.1 --as 65001 \
@@ -21,6 +18,8 @@ import BGP.Route
 import BGP.Peer
 import BGP.Config
 import System
+import Data.List1
+import Data.String
 
 %default total
 
@@ -131,47 +130,51 @@ demoFSM = do
 -- Demo: route selection
 -- ============================================================================
 
+||| Three candidate routes for 192.168.1.0/24, used by demoRouteSelection.
+route1 : RouteEntry
+route1 = MkRouteEntry
+  { routePrefix = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
+  , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65002, 65003, 65004]]
+                 , localPref := Just 100
+                 , origin    := Just IGP
+                 } emptyPathAttrs
+  , peerAddr   = 10 * 16777216 + 2
+  , peerAS     = 65002
+  , isValid    = True
+  , isBestPath = False
+  }
+
+route2 : RouteEntry
+route2 = MkRouteEntry
+  { routePrefix = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
+  , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65005, 65006]]
+                 , localPref := Just 100
+                 , origin    := Just IGP
+                 } emptyPathAttrs
+  , peerAddr   = 10 * 16777216 + 3
+  , peerAS     = 65005
+  , isValid    = True
+  , isBestPath = False
+  }
+
+route3 : RouteEntry
+route3 = MkRouteEntry
+  { routePrefix = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
+  , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65007]]
+                 , localPref := Just 200  -- Higher LOCAL_PREF
+                 , origin    := Just IGP
+                 } emptyPathAttrs
+  , peerAddr   = 10 * 16777216 + 4
+  , peerAS     = 65007
+  , isValid    = True
+  , isBestPath = False
+  }
+
 ||| Demonstrate the best path selection algorithm.
 covering
 demoRouteSelection : IO ()
 demoRouteSelection = do
   putStrLn "\n--- BGP Best Path Selection Demo ---\n"
-
-  let route1 = MkRouteEntry
-        { prefix     = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
-        , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65002, 65003, 65004]]
-                       , localPref := Just 100
-                       , origin    := Just IGP
-                       } emptyPathAttrs
-        , peerAddr   = 10 * 16777216 + 2
-        , peerAS     = 65002
-        , isValid    = True
-        , isBestPath = False
-        }
-
-  let route2 = MkRouteEntry
-        { prefix     = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
-        , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65005, 65006]]
-                       , localPref := Just 100
-                       , origin    := Just IGP
-                       } emptyPathAttrs
-        , peerAddr   = 10 * 16777216 + 3
-        , peerAS     = 65005
-        , isValid    = True
-        , isBestPath = False
-        }
-
-  let route3 = MkRouteEntry
-        { prefix     = MkPrefix 24 (192 * 16777216 + 168 * 65536 + 1 * 256)
-        , attributes = { asPath    := [MkASPathSegment AS_SEQUENCE [65007]]
-                       , localPref := Just 200  -- Higher LOCAL_PREF
-                       , origin    := Just IGP
-                       } emptyPathAttrs
-        , peerAddr   = 10 * 16777216 + 4
-        , peerAS     = 65007
-        , isValid    = True
-        , isBestPath = False
-        }
 
   putStrLn "Candidate routes for 192.168.1.0/24:"
   putStrLn $ "  Route 1: AS path [65002, 65003, 65004], LOCAL_PREF 100"
@@ -186,7 +189,7 @@ demoRouteSelection = do
       putStrLn $ "  AS path length: " ++ show (asPathLength best.attributes.asPath)
 
   -- Now without the LOCAL_PREF advantage
-  let route3' = { attributes.localPref := Just 100 } route3
+  let route3' : RouteEntry = { attributes.localPref := Just 100 } route3
   case selectBestPath 65001 [route1, route2, route3'] of
     Nothing => putStrLn "No routes available"
     Just best => do

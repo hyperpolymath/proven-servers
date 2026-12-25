@@ -14,12 +14,14 @@
 -- The key invariants:
 --   - Committed is terminal (no outbound edges).
 --   - Connection tracking requires a classified packet (CanTrack witness).
---   - Cannot skip from Arrived directly to Committed without classification.
+--   - The only way from Arrived straight to Committed is to abort (drop a
+--     malformed packet); every other packet is classified first.
 --   - Cannot go backwards from Decided to Arrived.
 --   - NAT actions (DNAT/SNAT/Masquerade) require Tracking or Tracked state.
 
 module FirewallABI.Transitions
 
+import Data.Maybe
 import Firewall.Types
 
 %default total
@@ -159,6 +161,12 @@ public export
 cannotSkipToDecided : ValidPacketTransition Arrived Decided -> Void
 cannotSkipToDecided _ impossible
 
+||| The only transition from Arrived to Committed is the abort of a malformed
+||| packet.
+public export
+arrivedCommitIsAbort : (t : ValidPacketTransition Arrived Committed) -> t = AbortArrived
+arrivedCommitIsAbort AbortArrived = Refl
+
 ||| Cannot go backwards from Decided to Arrived.
 public export
 cannotGoBackToArrived : ValidPacketTransition Decided Arrived -> Void
@@ -221,6 +229,18 @@ validatePacketTransition Classified     Committed      = Just AbortClassified
 validatePacketTransition ChainTraversal Committed      = Just AbortTraversal
 validatePacketTransition _              _              = Nothing
 
+||| validatePacketTransition finds a witness for every pair that ValidPacketTransition allows.
+public export
+validatePacketTransitionComplete : ValidPacketTransition from to -> isJust (validatePacketTransition from to) = True
+validatePacketTransitionComplete ClassifyPacket  = Refl
+validatePacketTransitionComplete BeginChain      = Refl
+validatePacketTransitionComplete MatchRule       = Refl
+validatePacketTransitionComplete DefaultPolicy   = Refl
+validatePacketTransitionComplete CommitAction    = Refl
+validatePacketTransitionComplete AbortArrived    = Refl
+validatePacketTransitionComplete AbortClassified = Refl
+validatePacketTransitionComplete AbortTraversal  = Refl
+
 ||| Check whether a connection tracking state transition is valid.
 public export
 validateConnTrackTransition : (from : ConnTrackState) -> (to : ConnTrackState)
@@ -229,3 +249,71 @@ validateConnTrackTransition Untracked Tracking = Just BeginTracking
 validateConnTrackTransition Tracking  Tracked  = Just CompleteTrack
 validateConnTrackTransition Tracked   Expired  = Just ExpireConn
 validateConnTrackTransition _         _        = Nothing
+
+||| validateConnTrackTransition finds a witness for every pair that ValidConnTrackTransition allows.
+public export
+validateConnTrackTransitionComplete : ValidConnTrackTransition from to -> isJust (validateConnTrackTransition from to) = True
+validateConnTrackTransitionComplete BeginTracking = Refl
+validateConnTrackTransitionComplete CompleteTrack = Refl
+validateConnTrackTransitionComplete ExpireConn    = Refl
+
+-- ============================================================================
+-- PacketState (5 constructors, tags 0-4)
+-- ============================================================================
+
+||| The number that stands for a PacketState across the C interface.
+public export
+packetStateToTag : PacketState -> Bits8
+packetStateToTag Arrived = 0
+packetStateToTag Classified = 1
+packetStateToTag ChainTraversal = 2
+packetStateToTag Decided = 3
+packetStateToTag Committed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToPacketState : Bits8 -> Maybe PacketState
+tagToPacketState 0 = Just Arrived
+tagToPacketState 1 = Just Classified
+tagToPacketState 2 = Just ChainTraversal
+tagToPacketState 3 = Just Decided
+tagToPacketState 4 = Just Committed
+tagToPacketState _ = Nothing
+
+||| Reading back an encoded PacketState gives the one you started with.
+public export
+packetStateRoundtrip : (x : PacketState) -> tagToPacketState (packetStateToTag x) = Just x
+packetStateRoundtrip Arrived = Refl
+packetStateRoundtrip Classified = Refl
+packetStateRoundtrip ChainTraversal = Refl
+packetStateRoundtrip Decided = Refl
+packetStateRoundtrip Committed = Refl
+
+-- ============================================================================
+-- ConnTrackState (4 constructors, tags 0-3)
+-- ============================================================================
+
+||| The number that stands for a ConnTrackState across the C interface.
+public export
+connTrackStateToTag : ConnTrackState -> Bits8
+connTrackStateToTag Untracked = 0
+connTrackStateToTag Tracking = 1
+connTrackStateToTag Tracked = 2
+connTrackStateToTag Expired = 3
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToConnTrackState : Bits8 -> Maybe ConnTrackState
+tagToConnTrackState 0 = Just Untracked
+tagToConnTrackState 1 = Just Tracking
+tagToConnTrackState 2 = Just Tracked
+tagToConnTrackState 3 = Just Expired
+tagToConnTrackState _ = Nothing
+
+||| Reading back an encoded ConnTrackState gives the one you started with.
+public export
+connTrackStateRoundtrip : (x : ConnTrackState) -> tagToConnTrackState (connTrackStateToTag x) = Just x
+connTrackStateRoundtrip Untracked = Refl
+connTrackStateRoundtrip Tracking = Refl
+connTrackStateRoundtrip Tracked = Refl
+connTrackStateRoundtrip Expired = Refl

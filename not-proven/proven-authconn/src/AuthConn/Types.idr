@@ -4,9 +4,8 @@
 -- AuthConn.Types: Core type definitions for authentication provider
 -- connector interfaces.  Closed sum types representing authentication
 -- methods, session states, token lifecycle states, credential types,
--- and error categories.  These types enforce that any authentication
--- backend connector is type-safe at the boundary — credential material
--- can never be accidentally logged or inspected when tagged as Opaque.
+-- and error categories.  CredentialType is a label that travels with a
+-- credential; it does not hold the credential or restrict access to it.
 
 module AuthConn.Types
 
@@ -83,17 +82,17 @@ data TokenState : Type where
   ||| The token is valid and may be used for authentication.
   Valid      : TokenState
   ||| The token's expiry time has passed.
-  Expired    : TokenState
+  ExpiredToken : TokenState
   ||| The token has been explicitly revoked.
-  Revoked    : TokenState
+  RevokedToken : TokenState
   ||| A refresh is in progress; a new token is being issued.
   Refreshing : TokenState
 
 public export
 Show TokenState where
   show Valid      = "Valid"
-  show Expired    = "Expired"
-  show Revoked    = "Revoked"
+  show ExpiredToken = "Expired"
+  show RevokedToken = "Revoked"
   show Refreshing = "Refreshing"
 
 ---------------------------------------------------------------------------
@@ -101,8 +100,7 @@ Show TokenState where
 ---------------------------------------------------------------------------
 
 ||| The handling classification of credential material.
-||| This type prevents accidental logging or inspection of secrets
-||| by making the distinction structural rather than documentary.
+||| This is a label: code that handles a credential must itself respect it.
 public export
 data CredentialType : Type where
   ||| Opaque credential — MUST NOT be logged, printed, or inspected.

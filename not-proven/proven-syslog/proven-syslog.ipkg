@@ -17,5 +17,7 @@ modules = Syslog
         , Syslog.Message
         , Syslog.Priority
         , Syslog.Transport
+        , SyslogABI.Types
+        , SyslogABI.Foreign
 
 -- depends = proven

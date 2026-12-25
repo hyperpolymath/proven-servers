@@ -13,3 +13,5 @@ executable = "proven-nts"
 
 modules = NTS
         , NTS.Types
+        , NTSABI.Types
+        , NTSABI.Foreign

@@ -271,19 +271,42 @@ data IKENegotiation : TunnelPhase -> TunnelPhase -> Type where
   ||| Phase2Negotiating -> Established.
   ChildSAAccepted : IKENegotiation Phase2Negotiating Established
 
-||| Compose two consecutive IKE negotiation steps into a proof of
-||| the combined transition. Type safety ensures the intermediate
-||| phase matches.
+||| One or more consecutive IKE steps, each starting in the phase where the last one ended.
 public export
-composeNegotiation : IKENegotiation a b -> IKENegotiation b c -> IKENegotiation a c
--- This function is intentionally not implementable for arbitrary a, b, c.
--- It serves as a type-level documentation of composability.
--- In practice, the FFI uses the individual steps.
+data IKEPath : TunnelPhase -> TunnelPhase -> Type where
+  ||| A single step.
+  Step : IKENegotiation a b -> IKEPath a b
+  ||| A step followed by the rest of the path.
+  Then : IKENegotiation a b -> IKEPath b c -> IKEPath a c
 
--- We do not provide a body for composeNegotiation because Idris2 cannot
--- prove the necessary type equalities without dependent pattern matching
--- on all possible step combinations. Instead, we provide a chained
--- validation function below.
+||| Two paths join when the first ends in the phase where the second starts.
+public export
+composePath : IKEPath a b -> IKEPath b c -> IKEPath a c
+composePath (Step s) rest = Then s rest
+composePath (Then s more) rest = Then s (composePath more rest)
+
+||| Joining is associative, so it does not matter how a sequence is split.
+export
+composePathAssociative : (p : IKEPath a b) -> (q : IKEPath b c) -> (r : IKEPath c d) ->
+                         composePath p (composePath q r) = composePath (composePath p q) r
+composePathAssociative (Step s) q r = Refl
+composePathAssociative (Then s more) q r = cong (Then s) (composePathAssociative more q r)
+
+||| No single step skips the authentication exchange.
+export
+noStepFromIdleToAuth : Not (IKENegotiation Idle Phase1Auth)
+noStepFromIdleToAuth _ impossible
+
+||| Two steps are therefore not always one step. This module once stated that
+||| they were, as a signature with no body, which the compiler accepts silently.
+||| The DH exchange followed by the authentication exchange is the counterexample.
+export
+stepsDoNotCollapse : DHGroup -> EncryptionAlgorithm -> IntegrityAlgorithm ->
+                     Not ((a, b, c : TunnelPhase) ->
+                          IKENegotiation a b -> IKENegotiation b c -> IKENegotiation a c)
+stepsDoNotCollapse group enc integ collapse =
+  noStepFromIdleToAuth
+    (collapse Idle Phase1Init Phase1Auth (DHExchange group) (AuthExchange enc integ))
 
 ---------------------------------------------------------------------------
 -- Full tunnel establishment: chained validation.
@@ -312,3 +335,15 @@ validateFullEstablishment dhg enc integ childEnc childInteg childDH =
   , ChildSAProposal childEnc childInteg childDH
   , ChildSAAccepted
   )
+
+||| The five steps above, joined: a tunnel goes from Idle to Established.
+public export
+fullEstablishmentPath : (dhg : DHGroup) -> (enc : EncryptionAlgorithm) -> (integ : IntegrityAlgorithm) ->
+                        (childEnc : EncryptionAlgorithm) -> (childInteg : IntegrityAlgorithm) ->
+                        (childDH : DHGroup) -> IKEPath Idle Established
+fullEstablishmentPath dhg enc integ childEnc childInteg childDH =
+  Then (DHExchange dhg)
+    (Then (AuthExchange enc integ)
+      (Then AuthComplete
+        (Then (ChildSAProposal childEnc childInteg childDH)
+          (Step ChildSAAccepted))))

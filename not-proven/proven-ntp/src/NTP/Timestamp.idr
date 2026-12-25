@@ -10,6 +10,8 @@
 
 module NTP.Timestamp
 
+import Data.Nat
+
 %default total
 
 -- ============================================================================
@@ -118,7 +120,7 @@ toUnixSeconds : NTPTimestamp -> Maybe Nat
 toUnixSeconds ts =
   let ntpSecs = cast {to=Nat} ts.seconds
   in if ntpSecs >= ntpEpochOffset
-       then Just (ntpSecs - ntpEpochOffset)
+       then Just (minus ntpSecs ntpEpochOffset)
        else Nothing  -- Before Unix epoch (before 1970)
 
 ||| Convert Unix epoch seconds to an NTP timestamp (zero fraction).
@@ -136,8 +138,8 @@ fractionToMillis ts =
   -- fraction / 2^32 * 1000 = fraction * 1000 / 2^32
   -- Approximate: fraction * 1000 / 4294967296
   -- Use integer division to avoid floating point
-  let frac = cast {to=Nat} ts.fraction
-  in div (frac * 1000) 4294967296
+  let frac : Integer = cast ts.fraction
+  in cast (div (frac * 1000) 4294967296)
 
 -- ============================================================================
 -- Timestamp halving (used in offset calculations)
@@ -145,11 +147,13 @@ fractionToMillis ts =
 
 ||| Divide a timestamp by 2 (used in clock offset calculation).
 ||| offset = ((t2 - t1) + (t3 - t4)) / 2
+||| The arithmetic is on Integer: division on Nat subtracts repeatedly and
+||| would take up to 2^31 steps here.
 public export
 halfTimestamp : NTPTimestamp -> NTPTimestamp
 halfTimestamp ts =
-  let secs = cast {to=Nat} ts.seconds
-      frac = cast {to=Nat} ts.fraction
+  let secs : Integer = cast ts.seconds
+      frac : Integer = cast ts.fraction
       -- If seconds is odd, carry the half-second into the fraction
       carryFrac = if mod secs 2 == 1 then 2147483648 else 0  -- 2^31
       newSecs = cast {to=Bits32} (div secs 2)

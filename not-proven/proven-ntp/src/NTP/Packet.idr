@@ -4,9 +4,9 @@
 -- NTP Packet Structure (RFC 5905 Section 7.3)
 --
 -- An NTP packet is exactly 48 bytes (without extensions or MAC).
--- All fields have validated ranges: leap indicator (2 bits), version (3 bits),
--- mode (3 bits), stratum (0-16), poll interval (4-17), and so on.
--- Malformed packets produce parse errors — they cannot crash the server.
+-- The leap indicator and mode are closed types. The other fields accept any
+-- value of their type; validatePacket checks the version, the poll interval
+-- (4-17, or 0) and that a server reply has a transmit timestamp.
 
 module NTP.Packet
 
@@ -146,8 +146,9 @@ Show NTPParseError where
   show (ReservedStratum s)     = "Reserved stratum value: " ++ show (cast {to=Nat} s)
   show ZeroTransmit            = "Transmit timestamp is zero"
 
-||| Validate an NTP packet's field ranges.
-||| Returns Right () if the packet is valid, or Left with the first error found.
+||| Check an NTP packet's version, poll interval and transmit timestamp.
+||| The stratum is not checked.
+||| Returns Right () if these checks pass, or Left with the first error found.
 public export
 validatePacket : NTPPacket -> Either NTPParseError ()
 validatePacket pkt =

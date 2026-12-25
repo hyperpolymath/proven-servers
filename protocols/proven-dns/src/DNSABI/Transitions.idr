@@ -200,3 +200,64 @@ validateDnssecTransition DnssecDisabled  DnssecEnabled   = Just EnableDnssec
 validateDnssecTransition DnssecEnabled   DnssecKeyLoaded = Just LoadKey
 validateDnssecTransition DnssecKeyLoaded DnssecValidated = Just ValidateSig
 validateDnssecTransition _               _               = Nothing
+
+---------------------------------------------------------------------------
+-- DnsState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a DnsState across the C interface.
+public export
+dnsStateToTag : DnsState -> Bits8
+dnsStateToTag Idle = 0
+dnsStateToTag QueryReceived = 1
+dnsStateToTag Lookup = 2
+dnsStateToTag ResponseBuilding = 3
+dnsStateToTag Sent = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToDnsState : Bits8 -> Maybe DnsState
+tagToDnsState 0 = Just Idle
+tagToDnsState 1 = Just QueryReceived
+tagToDnsState 2 = Just Lookup
+tagToDnsState 3 = Just ResponseBuilding
+tagToDnsState 4 = Just Sent
+tagToDnsState _ = Nothing
+
+||| Reading back an encoded DnsState gives the one you started with.
+public export
+dnsStateRoundtrip : (x : DnsState) -> tagToDnsState (dnsStateToTag x) = Just x
+dnsStateRoundtrip Idle = Refl
+dnsStateRoundtrip QueryReceived = Refl
+dnsStateRoundtrip Lookup = Refl
+dnsStateRoundtrip ResponseBuilding = Refl
+dnsStateRoundtrip Sent = Refl
+
+---------------------------------------------------------------------------
+-- DnssecState (4 constructors, tags 0-3)
+---------------------------------------------------------------------------
+
+||| The number that stands for a DnssecState across the C interface.
+public export
+dnssecStateToTag : DnssecState -> Bits8
+dnssecStateToTag DnssecDisabled = 0
+dnssecStateToTag DnssecEnabled = 1
+dnssecStateToTag DnssecKeyLoaded = 2
+dnssecStateToTag DnssecValidated = 3
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToDnssecState : Bits8 -> Maybe DnssecState
+tagToDnssecState 0 = Just DnssecDisabled
+tagToDnssecState 1 = Just DnssecEnabled
+tagToDnssecState 2 = Just DnssecKeyLoaded
+tagToDnssecState 3 = Just DnssecValidated
+tagToDnssecState _ = Nothing
+
+||| Reading back an encoded DnssecState gives the one you started with.
+public export
+dnssecStateRoundtrip : (x : DnssecState) -> tagToDnssecState (dnssecStateToTag x) = Just x
+dnssecStateRoundtrip DnssecDisabled = Refl
+dnssecStateRoundtrip DnssecEnabled = Refl
+dnssecStateRoundtrip DnssecKeyLoaded = Refl
+dnssecStateRoundtrip DnssecValidated = Refl

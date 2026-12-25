@@ -252,3 +252,67 @@ validateAlertTransition Escalated    Acknowledged = Just AcknowledgeEsc
 validateAlertTransition Acknowledged Closed       = Just CloseAlert
 validateAlertTransition Triggered    Closed       = Just AutoClose
 validateAlertTransition _            _            = Nothing
+
+---------------------------------------------------------------------------
+-- InspectionState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a InspectionState across the C interface.
+public export
+inspectionStateToTag : InspectionState -> Bits8
+inspectionStateToTag Captured = 0
+inspectionStateToTag Decoded = 1
+inspectionStateToTag Inspecting = 2
+inspectionStateToTag Evaluated = 3
+inspectionStateToTag Disposed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToInspectionState : Bits8 -> Maybe InspectionState
+tagToInspectionState 0 = Just Captured
+tagToInspectionState 1 = Just Decoded
+tagToInspectionState 2 = Just Inspecting
+tagToInspectionState 3 = Just Evaluated
+tagToInspectionState 4 = Just Disposed
+tagToInspectionState _ = Nothing
+
+||| Reading back an encoded InspectionState gives the one you started with.
+public export
+inspectionStateRoundtrip : (x : InspectionState) -> tagToInspectionState (inspectionStateToTag x) = Just x
+inspectionStateRoundtrip Captured = Refl
+inspectionStateRoundtrip Decoded = Refl
+inspectionStateRoundtrip Inspecting = Refl
+inspectionStateRoundtrip Evaluated = Refl
+inspectionStateRoundtrip Disposed = Refl
+
+---------------------------------------------------------------------------
+-- AlertState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a AlertState across the C interface.
+public export
+alertStateToTag : AlertState -> Bits8
+alertStateToTag Idle = 0
+alertStateToTag Triggered = 1
+alertStateToTag Escalated = 2
+alertStateToTag Acknowledged = 3
+alertStateToTag Closed = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToAlertState : Bits8 -> Maybe AlertState
+tagToAlertState 0 = Just Idle
+tagToAlertState 1 = Just Triggered
+tagToAlertState 2 = Just Escalated
+tagToAlertState 3 = Just Acknowledged
+tagToAlertState 4 = Just Closed
+tagToAlertState _ = Nothing
+
+||| Reading back an encoded AlertState gives the one you started with.
+public export
+alertStateRoundtrip : (x : AlertState) -> tagToAlertState (alertStateToTag x) = Just x
+alertStateRoundtrip Idle = Refl
+alertStateRoundtrip Triggered = Refl
+alertStateRoundtrip Escalated = Refl
+alertStateRoundtrip Acknowledged = Refl
+alertStateRoundtrip Closed = Refl

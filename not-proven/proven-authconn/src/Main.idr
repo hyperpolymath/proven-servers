@@ -30,7 +30,7 @@ main = do
     [ show Unauthenticated, show Challenging, show Authenticated
     , show Expired, show Revoked, show Locked ]
   showConstructors "TokenState"
-    [ show Valid, show Expired, show Revoked, show Refreshing ]
+    [ show Valid, show ExpiredToken, show RevokedToken, show Refreshing ]
   showConstructors "CredentialType"
     [ show Opaque, show Hashed, show Encrypted, show Delegated ]
   showConstructors "AuthError"

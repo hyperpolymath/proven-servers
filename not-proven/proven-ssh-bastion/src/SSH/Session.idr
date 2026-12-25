@@ -5,12 +5,13 @@
 --
 -- Tracks the overall lifecycle of an SSH connection from version
 -- exchange through key exchange, user authentication, to an
--- established session with channels.  The state machine prevents
--- operations from happening out of order — you cannot open a channel
--- before authentication completes because the types forbid it.
+-- established session with channels.  authenticatedHasUser proves that a
+-- session built with the operations below is in the Authenticated state
+-- only if a user has authenticated, and openChannel works in no other state.
 
 module SSH.Session
 
+import Data.List
 import SSH.Transport
 import SSH.Auth
 import SSH.Channel
@@ -62,6 +63,11 @@ Show SessionState where
 |||   VersionExchange -> KeyExchange -> UserAuth -> Authenticated
 ||| Any state can transition to Disconnected.
 ||| Re-keying: Authenticated -> KeyExchange -> Authenticated
+|||
+||| KeyExchange does not record whether it is the first exchange or a re-key,
+||| so this relation alone also allows VersionExchange -> KeyExchange ->
+||| Authenticated. The session operations tell the two apart with
+||| keyExchangeCount; see authenticatedHasUser.
 public export
 data ValidSessionTransition : SessionState -> SessionState -> Type where
   ||| Version strings exchanged, begin key exchange
@@ -240,3 +246,76 @@ disconnect _ s = { state := Disconnected, channels := [] } s
 public export
 isAuthenticated : SSHSession -> Bool
 isAuthenticated s = s.state == Authenticated
+
+-- ============================================================================
+-- Authentication cannot be skipped
+-- ============================================================================
+
+||| The sessions that the operations above can produce, starting from
+||| newSSHSession.
+public export
+data Reachable : SSHSession -> Type where
+  Fresh         : Reachable Session.newSSHSession
+  BeganKex      : Reachable s -> beginKeyExchange s = Just t -> Reachable t
+  CompletedKex  : Reachable s -> completeKeyExchange algs s = Just t -> Reachable t
+  CompletedAuth : Reachable s -> completeAuth user s = Just t -> Reachable t
+  OpenedChannel : Reachable s -> openChannel ct ws mp s = Just res -> Reachable (fst res)
+  Ended         : Reachable s -> Reachable (disconnect reason s)
+
+||| What the state, the number of key exchanges and the authenticated user of
+||| a reachable session have to do with each other.
+public export
+data Consistent : SessionState -> (kexCount : Nat) -> (user : Maybe String) -> Type where
+  InVersion   : Consistent VersionExchange 0 user
+  InFirstKex  : Consistent KeyExchange 0 user
+  InRekey     : Consistent KeyExchange (S n) (Just name)
+  InUserAuth  : Consistent UserAuth (S n) user
+  InAuthed    : Consistent Authenticated (S n) (Just name)
+  InEnded     : Consistent Disconnected n user
+
+||| A session whose state, key exchange count and user are consistent.
+public export
+ConsistentSession : SSHSession -> Type
+ConsistentSession s = Consistent s.state s.keyExchangeCount s.authenticatedUser
+
+0 beginKexConsistent : (s : SSHSession) -> ConsistentSession s
+                  -> beginKeyExchange s = Just t -> ConsistentSession t
+beginKexConsistent (MkSSHSession _ _ _ _ _ _ _) InVersion Refl = InFirstKex
+beginKexConsistent (MkSSHSession _ _ _ _ _ _ _) InAuthed  Refl = InRekey
+
+0 completeKexConsistent : (s : SSHSession) -> ConsistentSession s
+                     -> completeKeyExchange algs s = Just t -> ConsistentSession t
+completeKexConsistent (MkSSHSession _ _ _ _ _ _ _) InFirstKex Refl = InUserAuth
+completeKexConsistent (MkSSHSession _ _ _ _ _ _ _) InRekey    Refl = InAuthed
+
+0 completeAuthConsistent : (s : SSHSession) -> ConsistentSession s
+                      -> completeAuth user s = Just t -> ConsistentSession t
+completeAuthConsistent (MkSSHSession _ _ _ _ _ _ _) InUserAuth Refl = InAuthed
+
+0 openChannelConsistent : (s : SSHSession) -> ConsistentSession s
+                     -> openChannel ct ws mp s = Just res -> ConsistentSession (fst res)
+openChannelConsistent (MkSSHSession _ _ _ _ _ _ _) InAuthed Refl = InAuthed
+
+0 disconnectConsistent : (s : SSHSession) -> ConsistentSession (disconnect reason s)
+disconnectConsistent (MkSSHSession _ _ _ _ _ _ _) = InEnded
+
+||| Every reachable session is consistent.
+export
+0 reachableConsistent : {s : SSHSession} -> Reachable s -> ConsistentSession s
+reachableConsistent Fresh                = InVersion
+reachableConsistent (BeganKex r eq)      = beginKexConsistent _ (reachableConsistent r) eq
+reachableConsistent (CompletedKex r eq)  = completeKexConsistent _ (reachableConsistent r) eq
+reachableConsistent (CompletedAuth r eq) = completeAuthConsistent _ (reachableConsistent r) eq
+reachableConsistent (OpenedChannel r eq) = openChannelConsistent _ (reachableConsistent r) eq
+reachableConsistent (Ended r)            = disconnectConsistent _
+
+||| A reachable session in the Authenticated state has an authenticated user.
+export
+0 authenticatedHasUser : (s : SSHSession) -> Reachable s -> s.state = Authenticated
+                    -> (name : String ** s.authenticatedUser = Just name)
+authenticatedHasUser s r eq =
+  userOf (replace {p = \st => Consistent st s.keyExchangeCount s.authenticatedUser} eq
+                  (reachableConsistent r))
+  where
+    0 userOf : Consistent Authenticated n u -> (name : String ** u = Just name)
+    userOf (InAuthed {name}) = (name ** Refl)

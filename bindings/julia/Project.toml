@@ -5,7 +5,7 @@
 # shared libraries for all 10 core protocols.
 
 name = "ProvenServers"
-uuid = "4519a44b-4369-4f44-baea-6e7d251e3a40"
+uuid = "01a2ac2d-b2ed-85eb-8a53-0113452665b3" # ESTATE-UUID-V8 profile T (ADR-008); unregistered package
 authors = ["Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>"]
 version = "0.1.0"
 

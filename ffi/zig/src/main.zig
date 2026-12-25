@@ -59,7 +59,7 @@ fn stateOf(handle: *Handle) *HandleState {
 
 /// Initialize the library
 /// Returns a handle, or null on failure
-export fn proven_servers_init() ?*Handle {
+pub export fn proven_servers_init() ?*Handle {
     const allocator = std.heap.page_allocator;
 
     const state = allocator.create(HandleState) catch {
@@ -74,7 +74,7 @@ export fn proven_servers_init() ?*Handle {
 
 /// Free a handle exactly once. Passing null is a no-op; reusing a freed handle
 /// is invalid and cannot be made safe by this raw-pointer ABI.
-export fn proven_servers_free(handle: ?*Handle) void {
+pub export fn proven_servers_free(handle: ?*Handle) void {
     const h = handle orelse return;
     const state = stateOf(h);
     const allocator = state.allocator;
@@ -88,7 +88,7 @@ export fn proven_servers_free(handle: ?*Handle) void {
 //==============================================================================
 
 /// Process data (example operation)
-export fn proven_servers_process(handle: ?*Handle, input: u32) Result {
+pub export fn proven_servers_process(handle: ?*Handle, input: u32) Result {
     const h = handle orelse {
         setError("Null handle");
         return .null_pointer;
@@ -112,7 +112,7 @@ export fn proven_servers_process(handle: ?*Handle, input: u32) Result {
 //==============================================================================
 
 /// Return a static example string. This prototype does not return protocol data.
-export fn proven_servers_get_string(handle: ?*Handle) ?[*:0]const u8 {
+pub export fn proven_servers_get_string(handle: ?*Handle) ?[*:0]const u8 {
     const h = handle orelse {
         setError("Null handle");
         return null;
@@ -127,7 +127,7 @@ export fn proven_servers_get_string(handle: ?*Handle) ?[*:0]const u8 {
 }
 
 /// Compatibility no-op for the static string returned above.
-export fn proven_servers_free_string(str: ?[*:0]const u8) void {
+pub export fn proven_servers_free_string(str: ?[*:0]const u8) void {
     _ = str;
 }
 
@@ -136,7 +136,7 @@ export fn proven_servers_free_string(str: ?[*:0]const u8) void {
 //==============================================================================
 
 /// Process an array of data
-export fn proven_servers_process_array(
+pub export fn proven_servers_process_array(
     handle: ?*Handle,
     buffer: ?[*]const u8,
     len: u32,
@@ -170,7 +170,7 @@ export fn proven_servers_process_array(
 
 /// Get the last error message
 /// Returns null if no error
-export fn proven_servers_last_error() ?[*:0]const u8 {
+pub export fn proven_servers_last_error() ?[*:0]const u8 {
     return last_error;
 }
 
@@ -179,12 +179,12 @@ export fn proven_servers_last_error() ?[*:0]const u8 {
 //==============================================================================
 
 /// Get the library version
-export fn proven_servers_version() [*:0]const u8 {
+pub export fn proven_servers_version() [*:0]const u8 {
     return VERSION.ptr;
 }
 
 /// Get build information
-export fn proven_servers_build_info() [*:0]const u8 {
+pub export fn proven_servers_build_info() [*:0]const u8 {
     return BUILD_INFO.ptr;
 }
 
@@ -196,7 +196,7 @@ export fn proven_servers_build_info() [*:0]const u8 {
 pub const Callback = *const fn (u64, u32) callconv(.c) u32;
 
 /// Register a callback
-export fn proven_servers_register_callback(
+pub export fn proven_servers_register_callback(
     handle: ?*Handle,
     callback: ?Callback,
 ) Result {
@@ -227,7 +227,7 @@ export fn proven_servers_register_callback(
 //==============================================================================
 
 /// Check if handle is initialized
-export fn proven_servers_is_initialized(handle: ?*Handle) u32 {
+pub export fn proven_servers_is_initialized(handle: ?*Handle) u32 {
     const h = handle orelse return 0;
     return if (stateOf(h).initialized) 1 else 0;
 }

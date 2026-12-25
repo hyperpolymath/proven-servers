@@ -17,5 +17,7 @@ modules = TFTP
         , TFTP.Packet
         , TFTP.Transfer
         , TFTP.Mode
+        , TFTPABI.Types
+        , TFTPABI.Transitions, TFTPABI.Foreign
 
 -- depends = proven

@@ -2,17 +2,30 @@
 // Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = Proof and Verification Needs — proven-servers
 
-:revdate: 2026-09-27
+:revdate: 2026-12-24
 :toc:
 
 == Current answer
 
-There is no current repository-wide proof or test claim established by this
-assessment. The source tree contains Idris2 models, Zig implementations, C headers and ABI
-artefacts with varying generation status, and language-binding directories,
-but their presence does not establish that they compile or conform to one
-another. Current build
-status is *unknown*: Idris2 and Zig were not available in the audit workspace.
+On 24 December 2026 every maintained Idris2 package was built and checked for the first time since the
+September audit, with Idris2 0.7.0 (the version CI pins) and Zig 0.15.2.
+
+* All 119 package directories under `protocols/`, `core/`, `connectors/`, `src/abi/` and `not-proven/` build, and
+  Idris2 lists no name without a definition in any of their modules. `tools/check-proofs.sh` repeats this.
+* All 26 generated Zig tables are byte for byte what their Idris2 encoders emit (`tools/gen-abi.sh`).
+* The compiled Zig code allows exactly the state changes that 102 models allow, asked about all 65,536 pairs of
+  numbers for each (`tools/check-transitions.sh`). 44 of these models were written down from the Zig tables on
+  24 December 2026: for them the check shows that neither side has changed alone, not that the table is right.
+  What each one proves is which states can be reached, and which are final. 19 models have no Zig table, and one
+  Zig table (`nts`) has no model yet.
+* 3,049 numbers in 522 hand-written encoders agree with the Zig enums (`tools/check-abi-tags.sh`).
+  136 encoders have no Zig enum to compare.
+* Every Zig test target outside `not-proven/` passes, after three packages were repaired.
+
+These say that the models are consistent, and that numbers and allowed state changes match. They do not say that a
+server is secure, that a server asks its own table before it acts, or that the rest of the Zig code
+behaves like the models. The packages under `not-proven/` stay there for that reason: their Idris2 side is now
+checked like the rest, and their Zig side is unfinished.
 
 The `audits/` directory contains older, date-stamped reports. Treat them as
 historical evidence for the revisions they examined, not as verification of the
@@ -46,7 +59,7 @@ failure visible.
 revision.
 
 |2 — ABI/FFI correspondence
-|For each claimed bridge, regenerate or verify headers from the ABI source,
+|Tag numbers are now compared (see above). Still needed: for each claimed bridge, regenerate or verify headers from the ABI source,
 check tags/layouts/symbol signatures, and execute boundary tests against the
 compiled native library.
 |The Idris model and separately maintained Zig/C implementation can diverge.
@@ -80,13 +93,12 @@ cryptographic backend, or server.
 |Question |Current status |Next evidence
 
 |Do all Idris2 packages build on this revision?
-|Unknown; compiler unavailable in the audit environment.
-|Run `just build-idris` with a pinned Idris2 release and record results.
+|Yes, all 119, with every stated claim proved (24 December 2026).
+|CI repeats it on every pull request through `tests/e2e.sh`.
 
 |Do all Zig FFI packages build and pass tests on this revision?
-|Unknown; compiler unavailable in the audit environment.
-|Run `just build-zig` and `just test-zig` using supported package-specific Zig
-versions; the repository does not yet define a complete version matrix.
+|Yes, with Zig 0.15.2 (24 December 2026).
+|CI repeats it on every pull request through `tests/e2e.sh`.
 
 |Are all language bindings operational?
 |No such claim is supported. The OCaml tree is explicitly disabled; Java and

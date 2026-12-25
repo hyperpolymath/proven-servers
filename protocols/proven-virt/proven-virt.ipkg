@@ -13,6 +13,7 @@ executable = "proven-virt"
 
 modules = Virt
         , VirtABI.Types
-        , VirtABI.Foreign
+        , VirtABI.Transitions
+         , VirtABI.Foreign
         , Virt.Types
         , Main

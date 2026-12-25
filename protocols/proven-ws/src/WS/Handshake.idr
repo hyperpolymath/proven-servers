@@ -103,7 +103,7 @@ findHeader name = map (.value) . find (\h => h.name == name)
 ||| The WebSocket GUID used in the accept key computation (RFC 6455 Section 4.2.2).
 public export
 wsGUID : String
-wsGUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+wsGUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11" -- hypatia: allow uuid/external -- RFC 6455 section 1.3 fixes this value
 
 ||| Validate a handshake request per RFC 6455 Section 4.2.1.
 ||| Returns the first validation error found, or the request unchanged.

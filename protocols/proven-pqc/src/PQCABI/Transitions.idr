@@ -239,3 +239,70 @@ validateHybridTransition PQCSelected       HybridNegotiated  = Just AddClassical
 validateHybridTransition HybridNegotiated  HybridComplete    = Just CompleteHybrid
 validateHybridTransition HybridIdle        HybridComplete    = Just DirectComplete
 validateHybridTransition _                 _                 = Nothing
+
+---------------------------------------------------------------------------
+-- KeyState (6 constructors, tags 0-5)
+---------------------------------------------------------------------------
+
+||| The number that stands for a KeyState across the C interface.
+public export
+keyStateToTag : KeyState -> Bits8
+keyStateToTag Empty = 0
+keyStateToTag Generating = 1
+keyStateToTag Generated = 2
+keyStateToTag Active = 3
+keyStateToTag Expired = 4
+keyStateToTag Compromised = 5
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToKeyState : Bits8 -> Maybe KeyState
+tagToKeyState 0 = Just Empty
+tagToKeyState 1 = Just Generating
+tagToKeyState 2 = Just Generated
+tagToKeyState 3 = Just Active
+tagToKeyState 4 = Just Expired
+tagToKeyState 5 = Just Compromised
+tagToKeyState _ = Nothing
+
+||| Reading back an encoded KeyState gives the one you started with.
+public export
+keyStateRoundtrip : (x : KeyState) -> tagToKeyState (keyStateToTag x) = Just x
+keyStateRoundtrip Empty = Refl
+keyStateRoundtrip Generating = Refl
+keyStateRoundtrip Generated = Refl
+keyStateRoundtrip Active = Refl
+keyStateRoundtrip Expired = Refl
+keyStateRoundtrip Compromised = Refl
+
+---------------------------------------------------------------------------
+-- HybridState (5 constructors, tags 0-4)
+---------------------------------------------------------------------------
+
+||| The number that stands for a HybridState across the C interface.
+public export
+hybridStateToTag : HybridState -> Bits8
+hybridStateToTag HybridIdle = 0
+hybridStateToTag ClassicalSelected = 1
+hybridStateToTag PQCSelected = 2
+hybridStateToTag HybridNegotiated = 3
+hybridStateToTag HybridComplete = 4
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToHybridState : Bits8 -> Maybe HybridState
+tagToHybridState 0 = Just HybridIdle
+tagToHybridState 1 = Just ClassicalSelected
+tagToHybridState 2 = Just PQCSelected
+tagToHybridState 3 = Just HybridNegotiated
+tagToHybridState 4 = Just HybridComplete
+tagToHybridState _ = Nothing
+
+||| Reading back an encoded HybridState gives the one you started with.
+public export
+hybridStateRoundtrip : (x : HybridState) -> tagToHybridState (hybridStateToTag x) = Just x
+hybridStateRoundtrip HybridIdle = Refl
+hybridStateRoundtrip ClassicalSelected = Refl
+hybridStateRoundtrip PQCSelected = Refl
+hybridStateRoundtrip HybridNegotiated = Refl
+hybridStateRoundtrip HybridComplete = Refl

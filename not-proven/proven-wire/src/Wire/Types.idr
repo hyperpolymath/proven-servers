@@ -48,13 +48,13 @@ data WireType : Type where
   ||| Unsigned 64-bit integer.
   UInt64     : WireType
   ||| Signed 8-bit integer.
-  Int8       : WireType
+  SInt8      : WireType
   ||| Signed 16-bit integer.
-  Int16      : WireType
+  SInt16     : WireType
   ||| Signed 32-bit integer.
-  Int32      : WireType
+  SInt32     : WireType
   ||| Signed 64-bit integer.
-  Int64      : WireType
+  SInt64     : WireType
   ||| IEEE 754 single-precision float.
   Float32    : WireType
   ||| IEEE 754 double-precision float.
@@ -78,10 +78,10 @@ Show WireType where
   show UInt16     = "UInt16"
   show UInt32     = "UInt32"
   show UInt64     = "UInt64"
-  show Int8       = "Int8"
-  show Int16      = "Int16"
-  show Int32      = "Int32"
-  show Int64      = "Int64"
+  show SInt8      = "Int8"
+  show SInt16     = "Int16"
+  show SInt32     = "Int32"
+  show SInt64     = "Int64"
   show Float32    = "Float32"
   show Float64    = "Float64"
   show Bool       = "Bool"

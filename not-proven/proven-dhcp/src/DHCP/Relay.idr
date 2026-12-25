@@ -13,11 +13,12 @@
 -- The server uses this information for policy decisions (which pool to
 -- allocate from, logging, access control).
 --
--- Key properties proved:
---   - Sub-option lengths are bounded (max 255 bytes, fits in Bits8)
---   - giaddr must be non-zero when relay info is present
---   - Hop count is bounded (max 16 per RFC 2131 Section 3.3)
---   - BOOTP compatibility: relay fields are a superset of BOOTP relay
+-- What the types say:
+--   - Sub-option lengths are at most 255 bytes, because they are Bits8
+--   - A NonZeroGiaddr witness exists only for a non-zero giaddr
+--   - A ValidHopCount witness exists only for a hop count below 16
+--     (RFC 2131 Section 3.3)
+--   - Sub-option wire codes decode to the sub-option they came from
 
 module DHCP.Relay
 
@@ -103,7 +104,17 @@ maxHops = 16
 ||| Proof witness that a hop count is within the valid range (0-15).
 public export
 data ValidHopCount : (h : Bits8) -> Type where
-  MkValidHopCount : ValidHopCount h
+  MkValidHopCount : (h < DHCP.Relay.maxHops) = True -> ValidHopCount h
+
+||| A message that no relay has forwarded has a valid hop count.
+public export
+zeroHopsValid : ValidHopCount 0
+zeroHopsValid = MkValidHopCount Refl
+
+||| The limit itself is not a valid hop count.
+public export
+maxHopsNotValid : ValidHopCount DHCP.Relay.maxHops -> Void
+maxHopsNotValid (MkValidHopCount Refl) impossible
 
 -- ============================================================================
 -- giaddr invariant
@@ -114,26 +125,31 @@ data ValidHopCount : (h : Bits8) -> Type where
 ||| MUST be set to the relay agent's IP address (RFC 2131 Section 4.1).
 public export
 data NonZeroGiaddr : (addr : Bits32) -> Type where
-  MkNonZeroGiaddr : NonZeroGiaddr addr
+  MkNonZeroGiaddr : (addr == 0) = False -> NonZeroGiaddr addr
 
 ||| Zero giaddr is not valid for relay forwarding.
 public export
-data RelayRequiresGiaddr : Type where
+zeroGiaddrNotValid : NonZeroGiaddr 0 -> Void
+zeroGiaddrNotValid (MkNonZeroGiaddr Refl) impossible
+
+||| Proof witness that relay information carries a usable giaddr.
+public export
+data RelayRequiresGiaddr : (info : RelayInfo) -> Type where
   ||| Relay info present with valid giaddr.
-  MkRelayRequiresGiaddr : NonZeroGiaddr addr -> RelayRequiresGiaddr
+  MkRelayRequiresGiaddr : NonZeroGiaddr info.giaddr -> RelayRequiresGiaddr info
 
 -- ============================================================================
 -- BOOTP compatibility (RFC 2131 Section 3)
 -- ============================================================================
 
-||| BOOTP (RFC 951) compatibility mode.
+||| Which kind of BOOTP-format message (RFC 951) is being handled.
 ||| A BOOTP message has the same header format as DHCP but:
---   - No options field (or vendor-specific extensions at offset 236)
---   - No magic cookie (0x63825363)
---   - giaddr/hops are still used for relay forwarding
---
--- The relay agent fields (giaddr, hops) are common to both BOOTP and DHCP.
--- This type witnesses that a message is BOOTP-compatible.
+|||   - No options field (or vendor-specific extensions at offset 236)
+|||   - No magic cookie (0x63825363)
+|||   - giaddr/hops are still used for relay forwarding
+|||
+||| The relay agent fields (giaddr, hops) are common to both BOOTP and DHCP.
+||| This is a label chosen by whoever builds it, not a proof about a message.
 public export
 data BootpCompat : Type where
   ||| Pure BOOTP message — no DHCP options present.

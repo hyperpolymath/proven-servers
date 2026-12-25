@@ -53,7 +53,7 @@ main = do
   printLn Tmpfs
   putStrLn ""
   putStrLn "--- RestartPolicy ---"
-  printLn No
+  printLn Container.Types.No
   printLn Always
   printLn OnFailure
   printLn UnlessStopped

@@ -100,7 +100,7 @@ data CertValidation : Type where
   ||| The certificate is self-signed and not in the trust store.
   SelfSigned       : CertValidation
   ||| The issuing CA is not known / trusted.
-  UnknownCA        : CertValidation
+  CertUnknownCA    : CertValidation
   ||| The certificate hostname does not match the expected host.
   HostnameMismatch : CertValidation
   ||| The certificate key is too weak.
@@ -115,7 +115,7 @@ Show CertValidation where
   show NotYetValid      = "NotYetValid"
   show Revoked          = "Revoked"
   show SelfSigned       = "SelfSigned"
-  show UnknownCA        = "UnknownCA"
+  show CertUnknownCA    = "UnknownCA"
   show HostnameMismatch = "HostnameMismatch"
   show WeakKey          = "WeakKey"
   show WeakSignature    = "WeakSignature"

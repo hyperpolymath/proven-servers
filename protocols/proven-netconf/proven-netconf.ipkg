@@ -13,6 +13,6 @@ executable = "proven-netconf"
 
 modules = NETCONF
         , NetconfABI.Types
-        , NetconfABI.Foreign
+        , NetconfABI.Transitions, NetconfABI.Foreign
         , NETCONF.Types
         , Main

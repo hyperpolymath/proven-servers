@@ -11,4 +11,4 @@ sourcedir = "src"
 
 modules = CardDAV.Types
         , CardDAVABI.Foreign
-        , CardDAVABI.Types
+        , CardDAVABI.Transitions, CardDAVABI.Types

@@ -1,11 +1,10 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 --
--- BGP Message Types and Parser (RFC 4271 Section 4)
+-- BGP Message Types (RFC 4271 Section 4)
 --
--- All message parsing is bounds-checked. Buffer reads use proven lengths
--- so out-of-bounds access is rejected at compile time or returns an error.
--- No message, no matter how malformed, can crash this parser.
+-- The message and path attribute types, and the errors a parser can report.
+-- There is no parser in this module.
 
 module BGP.Message
 
@@ -82,12 +81,12 @@ record OpenMessage where
 public export
 record IPPrefix where
   constructor MkPrefix
-  prefixLen : Bits8         -- Number of significant bits (0-32 for IPv4)
-  prefix    : Bits32        -- IP address prefix (host byte order)
+  prefixLen  : Bits8         -- Number of significant bits (0-32 for IPv4)
+  prefixAddr : Bits32        -- IP address prefix (host byte order)
 
 public export
 Show IPPrefix where
-  show p = let addr = p.prefix
+  show p = let addr = p.prefixAddr
                a = cast {to=Nat} (prim__shr_Bits32 addr 24)
                b = cast {to=Nat} (prim__and_Bits32 (prim__shr_Bits32 addr 16) 0xFF)
                c = cast {to=Nat} (prim__and_Bits32 (prim__shr_Bits32 addr 8) 0xFF)
@@ -217,7 +216,7 @@ Show BGPMessage where
 -- Parse errors (no crashes, only typed errors)
 -- ============================================================================
 
-||| Parse errors are values, not exceptions. Cannot crash.
+||| Errors that a message parser can report, as values.
 public export
 data ParseError : Type where
   InvalidMarker     : ParseError

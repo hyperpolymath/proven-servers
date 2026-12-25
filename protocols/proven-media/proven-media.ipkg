@@ -13,6 +13,6 @@ executable = "proven-media"
 
 modules = Media
         , MediaABI.Types
-        , MediaABI.Foreign
+        , MediaABI.Transitions, MediaABI.Foreign
         , Media.Types
         , Main

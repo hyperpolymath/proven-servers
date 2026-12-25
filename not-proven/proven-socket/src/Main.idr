@@ -26,7 +26,7 @@ main = do
   showConstructors "SocketDomain"
     [ show IPv4, show IPv6, show Unix ]
   showConstructors "SocketType"
-    [ show Stream, show Datagram, show SeqPacket, show Raw ]
+    [ show Socket.Types.Stream, show Datagram, show SeqPacket, show Raw ]
   showConstructors "SocketState"
     [ show Unbound, show Bound, show Listening
     , show Connected, show Closed, show Error ]

@@ -100,7 +100,7 @@ Show SecurityPolicy where
 public export
 data OverrideLevel : Type where
   ||| The built-in default value (lowest precedence).
-  Default   : OverrideLevel
+  DefaultLevel : OverrideLevel
   ||| A user-level override.
   User      : OverrideLevel
   ||| An administrator-level override.
@@ -110,7 +110,7 @@ data OverrideLevel : Type where
 
 public export
 Show OverrideLevel where
-  show Default   = "Default"
+  show DefaultLevel = "Default"
   show User      = "User"
   show Admin     = "Admin"
   show Emergency = "Emergency"

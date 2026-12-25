@@ -28,8 +28,8 @@ main = do
     , show NetworkOrder, show HostOrder ]
   showConstructors "WireType"
     [ show UInt8, show UInt16, show UInt32, show UInt64
-    , show Int8, show Int16, show Int32, show Int64
-    , show Float32, show Float64, show Bool
+    , show SInt8, show SInt16, show SInt32, show SInt64
+    , show Float32, show Float64, show Wire.Types.Bool
     , show UTF8String, show Bytes
     , show Optional, show Sequence, show Record ]
   showConstructors "EncodeError"

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 --
--- DHCP.Options: Total option TLV (Type-Length-Value) parsing for DHCP.
+-- DHCP.Options: Option codes and TLV (Type-Length-Value) structure for DHCP.
 --
 -- RFC 2132 defines DHCP options as a sequence of TLV records in the
 -- variable-length options field (bytes 240+ of a DHCP message, after
@@ -16,12 +16,14 @@
 --   0   = Pad (no length, no data — skip 1 byte)
 --   255 = End (terminates the option list)
 --
--- Key properties proved:
---   - Parsing is total (always terminates, cannot loop)
---   - Pad options advance by exactly 1 byte
---   - End option terminates parsing
---   - TLV offset advances by exactly (2 + length) bytes
---   - The parsed option data length matches the declared length
+-- What is proved here:
+--   - Code 0 is the pad option, 255 is the end option, and every other
+--     code is a TLV option
+--   - The known option codes and the message types decode to what was encoded
+--
+-- This module contains no parser: the Zig FFI (ffi/zig/src/dhcp.zig) walks
+-- the options. OptionParseResult, PadAdvance and TLVAdvance only describe
+-- what one parsing step yields and how far it moves.
 
 module DHCP.Options
 
@@ -62,7 +64,7 @@ Eq OptionParseResult where
 -- ============================================================================
 
 ||| Proof that a TLV option advances by exactly (2 + dataLen) bytes.
-||| This ensures the parser always makes progress and cannot loop.
+||| The advance is never zero, so a parser that follows it makes progress.
 public export
 data TLVAdvance : Nat -> Bits8 -> Type where
   ||| For any data length N, the advance is 2 + cast N.
@@ -81,8 +83,9 @@ data PadAdvance : Nat -> Type where
 -- Option list termination witness
 -- ============================================================================
 
-||| Proof that an option list is properly terminated with an End marker.
-||| A well-formed DHCP options field must end with code 255.
+||| How reading an options field came to an end. A well-formed DHCP options
+||| field ends with code 255; running out of bytes is the other possibility.
+||| This is a label, not a proof about a particular list.
 public export
 data IsTerminated : Type where
   ||| The parser encountered an End option (code 255).
@@ -124,22 +127,51 @@ data OptionCategory : Type where
   CatTLV     : OptionCategory
 
 ||| Classify an option code byte.
+||| Written with Boolean tests rather than literal patterns, so that the
+||| claims below can be proved about a byte that is not known in advance.
 public export
 classifyOption : Bits8 -> OptionCategory
-classifyOption 0   = CatPad
-classifyOption 255 = CatEnd
-classifyOption _   = CatTLV
+classifyOption b = if b == 0 then CatPad else if b == 255 then CatEnd else CatTLV
 
-||| Proof that classifyOption is total over all Bits8 values.
-||| (The function above covers 0, 255, and wildcard, so this is trivially true
-||| by construction. We provide the statement for documentation.)
+||| Code 0 is the pad option.
 public export
-classifyOptionTotal : (b : Bits8) -> (classifyOption b = CatPad) `Either`
-                                     ((classifyOption b = CatEnd) `Either`
-                                      (classifyOption b = CatTLV))
-classifyOptionTotal 0   = Left Refl
-classifyOptionTotal 255 = Right (Left Refl)
-classifyOptionTotal _   = Right (Right Refl)
+classifyOptionPad : classifyOption 0 = CatPad
+classifyOptionPad = Refl
+
+||| Code 255 is the end option.
+public export
+classifyOptionEnd : classifyOption 255 = CatEnd
+classifyOptionEnd = Refl
+
+||| Every code other than 0 and 255 is a TLV option.
+public export
+classifyOptionOther : (b : Bits8) -> (b == 0) = False -> (b == 255) = False
+                   -> classifyOption b = CatTLV
+classifyOptionOther b notPad notEnd = rewrite notPad in rewrite notEnd in Refl
+
+||| Only codes other than 0 and 255 are TLV options.
+public export
+classifyOptionTLVOnly : (b : Bits8) -> classifyOption b = CatTLV
+                     -> ((b == 0) = False, (b == 255) = False)
+classifyOptionTLVOnly b prf with (b == 0)
+  classifyOptionTLVOnly b Refl | True impossible
+  classifyOptionTLVOnly b prf | False with (b == 255)
+    classifyOptionTLVOnly b Refl | False | True impossible
+    classifyOptionTLVOnly b prf | False | False = (Refl, Refl)
+
+||| Every byte falls in one of the three categories, and the test that
+||| puts it there is part of the result: code 0 is the pad option, code 255
+||| is the end option, and any other code is a TLV option.
+public export
+classifyOptionTotal : (b : Bits8)
+                   -> ((b == 0) = True, classifyOption b = CatPad) `Either`
+                      (((b == 255) = True, classifyOption b = CatEnd) `Either`
+                       ((b == 0) = False, (b == 255) = False, classifyOption b = CatTLV))
+classifyOptionTotal b with (b == 0) proof isPad
+  _ | True = Left (Refl, Refl)
+  _ | False with (b == 255) proof isEnd
+    _ | True = Right (Left (Refl, Refl))
+    _ | False = Right (Right (Refl, Refl, Refl))
 
 -- ============================================================================
 -- Wire code mapping proofs

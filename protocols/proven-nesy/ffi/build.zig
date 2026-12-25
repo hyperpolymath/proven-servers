@@ -12,20 +12,26 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     // --- Shared library (for FFI consumers) ---
-    const lib = b.addSharedLibrary(.{
+    const lib = b.addLibrary(.{
         .name = "nesy_ffi",
-        .root_source_file = b.path("nesy_ffi.zig"),
-        .target = target,
-        .optimize = optimize,
+        .linkage = .dynamic,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("nesy_ffi.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
     });
     b.installArtifact(lib);
 
     // --- Static library (for embedding) ---
-    const static_lib = b.addStaticLibrary(.{
+    const static_lib = b.addLibrary(.{
         .name = "nesy_ffi",
-        .root_source_file = b.path("nesy_ffi.zig"),
-        .target = target,
-        .optimize = optimize,
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("nesy_ffi.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
     });
     b.installArtifact(static_lib);
 
@@ -38,9 +44,11 @@ pub fn build(b: *std.Build) void {
 
     // --- Tests ---
     const unit_tests = b.addTest(.{
-        .root_source_file = b.path("nesy_ffi.zig"),
-        .target = target,
-        .optimize = optimize,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("nesy_ffi.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
     });
     const run_tests = b.addRunArtifact(unit_tests);
     const test_step = b.step("test", "Run FFI unit tests");

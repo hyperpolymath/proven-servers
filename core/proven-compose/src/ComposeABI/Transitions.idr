@@ -131,3 +131,38 @@ validatePipelineTransition Running    Failed     = Just FailRunning
 validatePipelineTransition Failed     Idle       = Just ResetFailed
 validatePipelineTransition Stopped    Idle       = Just ResetStopped
 validatePipelineTransition _ _                   = Nothing
+
+---------------------------------------------------------------------------
+-- PipelineState (6 constructors, tags 0-5)
+---------------------------------------------------------------------------
+
+||| The number that stands for a PipelineState across the C interface.
+public export
+pipelineStateToTag : PipelineState -> Bits8
+pipelineStateToTag Idle = 0
+pipelineStateToTag Configured = 1
+pipelineStateToTag Assembled = 2
+pipelineStateToTag Running = 3
+pipelineStateToTag Stopped = 4
+pipelineStateToTag Failed = 5
+
+||| Read the number back; an unknown one gives Nothing.
+public export
+tagToPipelineState : Bits8 -> Maybe PipelineState
+tagToPipelineState 0 = Just Idle
+tagToPipelineState 1 = Just Configured
+tagToPipelineState 2 = Just Assembled
+tagToPipelineState 3 = Just Running
+tagToPipelineState 4 = Just Stopped
+tagToPipelineState 5 = Just Failed
+tagToPipelineState _ = Nothing
+
+||| Reading back an encoded PipelineState gives the one you started with.
+public export
+pipelineStateRoundtrip : (x : PipelineState) -> tagToPipelineState (pipelineStateToTag x) = Just x
+pipelineStateRoundtrip Idle = Refl
+pipelineStateRoundtrip Configured = Refl
+pipelineStateRoundtrip Assembled = Refl
+pipelineStateRoundtrip Running = Refl
+pipelineStateRoundtrip Stopped = Refl
+pipelineStateRoundtrip Failed = Refl

@@ -393,7 +393,7 @@ pub export fn deception_respond(
     if (name_len == 0 or name_len > MAX_NAME_LEN) return 1;
     if (action > 4) return 1;
 
-    _ = action; // Response action is recorded but not simulated
+    // The action is range-checked above. It is not recorded or simulated.
 
     const name = name_ptr[0..name_len];
 

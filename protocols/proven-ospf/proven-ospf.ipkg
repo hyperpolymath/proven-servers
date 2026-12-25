@@ -13,5 +13,5 @@ executable = "proven-ospf"
 
 modules = OSPF
         , OSPFABI.Types
-        , OSPFABI.Foreign
+        , OSPFABI.Transitions, OSPFABI.Foreign
         , OSPF.Types

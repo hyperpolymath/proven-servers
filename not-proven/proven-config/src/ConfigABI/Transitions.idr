@@ -20,6 +20,7 @@
 
 module ConfigABI.Transitions
 
+import Data.Maybe
 import Config.Types
 
 %default total
@@ -144,7 +145,7 @@ data CanModify : ConfigState -> Type where
 
 ||| Cannot modify a Frozen configuration.
 public export
-cannotModifyFrozen : ValidConfigTransition Frozen Loading -> Void
+cannotModifyFrozen : CanModify Frozen -> Void
 cannotModifyFrozen _ impossible
 
 ||| Cannot reload from Frozen — must unlock first.
@@ -187,3 +188,19 @@ validateConfigTransition Validating    Errored       = Just ErrorValidate
 validateConfigTransition Active        Errored       = Just ErrorActive
 validateConfigTransition Errored       Uninitialised = Just ResetErrored
 validateConfigTransition _             _             = Nothing
+
+||| validateConfigTransition finds a witness for every pair that ValidConfigTransition allows.
+public export
+validateConfigTransitionComplete : ValidConfigTransition from to -> isJust (validateConfigTransition from to) = True
+validateConfigTransitionComplete Load          = Refl
+validateConfigTransitionComplete Validate      = Refl
+validateConfigTransitionComplete Accept        = Refl
+validateConfigTransitionComplete Reject        = Refl
+validateConfigTransitionComplete Reload        = Refl
+validateConfigTransitionComplete Lock          = Refl
+validateConfigTransitionComplete Unlock        = Refl
+validateConfigTransitionComplete ResetInvalid  = Refl
+validateConfigTransitionComplete ErrorLoad     = Refl
+validateConfigTransitionComplete ErrorValidate = Refl
+validateConfigTransitionComplete ErrorActive   = Refl
+validateConfigTransitionComplete ResetErrored  = Refl

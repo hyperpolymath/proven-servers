@@ -39,8 +39,8 @@ binding-directory/source-policy inventory.
 protocol conformance, or performance measurement.
 
 |`just e2e` / `bash tests/e2e.sh`
-|Build two selected Idris2 package examples, test all discovered core/connector
-Zig targets, and test a bounded explicit protocol sample.
+|Build every maintained Idris2 package and list any claim with no proof, compare the Zig numbers with the
+Idris2 encoders, and run every maintained Zig test target.
 |Despite the historical filename, this is not a full network-service E2E or
 cross-language conformance suite.
 

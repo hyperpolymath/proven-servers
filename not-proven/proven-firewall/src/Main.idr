@@ -20,7 +20,7 @@ main = do
   putStrLn "Protocols:"
   putStrLn $ "  " ++ show TCP ++ ", " ++ show UDP ++ ", " ++ show ICMP
             ++ ", " ++ show ICMPv6 ++ ", " ++ show GRE ++ ", " ++ show ESP
-            ++ ", " ++ show AH ++ ", " ++ show Any
+            ++ ", " ++ show AH ++ ", " ++ show Firewall.Types.Any
   putStrLn "Chain Types:"
   putStrLn $ "  " ++ show Input ++ ", " ++ show Output ++ ", " ++ show Forward
             ++ ", " ++ show PreRouting ++ ", " ++ show PostRouting

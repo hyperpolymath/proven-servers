@@ -13,5 +13,5 @@ executable = "proven-apiserver"
 
 modules = Apiserver
         , ApiserverABI.Types
-        , ApiserverABI.Foreign
+        , ApiserverABI.Transitions, ApiserverABI.Foreign
         , Apiserver.Types

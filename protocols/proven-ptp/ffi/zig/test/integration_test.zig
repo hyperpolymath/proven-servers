@@ -284,6 +284,8 @@ test "can_transition: invalid transitions return 0" {
     try expectEqual(@as(u8, 0), ptp.ptp_can_transition(0, 5)); // Init -> Master
     try expectEqual(@as(u8, 0), ptp.ptp_can_transition(3, 5)); // Listening -> Master
     try expectEqual(@as(u8, 0), ptp.ptp_can_transition(8, 5)); // Slave -> Master
+    try expectEqual(@as(u8, 0), ptp.ptp_can_transition(9, 2)); // 9 is no state
+    try expectEqual(@as(u8, 0), ptp.ptp_can_transition(255, 2)); // neither is 255
 }
 
 // ── Full Lifecycle ──────────────────────────────────────────────────────

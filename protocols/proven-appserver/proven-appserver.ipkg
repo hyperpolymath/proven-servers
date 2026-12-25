@@ -13,5 +13,5 @@ executable = "proven-appserver"
 
 modules = Appserver
         , AppserverABI.Types
-        , AppserverABI.Foreign
+        , AppserverABI.Transitions, AppserverABI.Foreign
         , Appserver.Types

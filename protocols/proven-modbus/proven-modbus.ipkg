@@ -13,5 +13,5 @@ executable = "proven-modbus"
 
 modules = Modbus
         , ModbusABI.Types
-        , ModbusABI.Foreign
+        , ModbusABI.Transitions, ModbusABI.Foreign
         , Modbus.Types
