@@ -46,7 +46,7 @@ jobs:
           cache-on-failure: true
       - name: Build and install panic-attack
         run: |
-          git clone --depth 1 https://github.com/hyperpolymath/panic-attacker.git /tmp/panic-attacker
+          git clone --depth 1 https://github.com/hyperpolymath/panic-attack.git /tmp/panic-attacker
           cd /tmp/panic-attacker
           cargo build --release
           sudo install -m 0755 target/release/panic-attack /usr/local/bin/panic-attack
